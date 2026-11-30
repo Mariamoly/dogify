@@ -401,6 +401,19 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 .tag-dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#321078;opacity:.75}
 
 .beta-chip{flex-shrink:0;font-size:.6rem;font-weight:800;letter-spacing:.02em;background:#EEF2FF;color:#4338CA;border-radius:6px;padding:2px 6px}
+
+/* ===== v11: ნანახი ძაღლის ბარათი: სრული ფოტო, მოქმედებები ===== */
+.stray-img{display:block;width:100%;height:clamp(220px,42vh,380px);object-fit:contain;background:#eef0f3;border-radius:14px;cursor:zoom-in}
+.act-row{display:flex;gap:8px}
+.act{flex:1;min-width:0;height:48px;border-radius:14px;border:1px solid #adb5bd;background:#fff;color:#0F172A;font-weight:600;font-size:.82rem;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;padding:0 6px;white-space:nowrap}
+.act.primary{background:var(--lime);border-color:var(--lime);box-shadow:0 0 14px rgba(200,255,0,.45);font-weight:700}
+.thumb{width:64px;height:64px}
+.lightbox{position:absolute;inset:0;z-index:5000;background:rgba(15,23,42,.96);display:flex;align-items:center;justify-content:center}
+.lightbox img{max-width:100%;max-height:100%;object-fit:contain;touch-action:pinch-zoom}
+.lb-btn{position:absolute;width:46px;height:46px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:1.3rem;display:flex;align-items:center;justify-content:center;z-index:2}
+.lb-close{top:calc(14px + env(safe-area-inset-top));right:14px;font-size:1.7rem}
+.lb-prev{left:12px;top:50%;transform:translateY(-50%)}
+.lb-next{right:12px;top:50%;transform:translateY(-50%)}
 </style>
 </head>
 <body class="guest">
@@ -757,6 +770,13 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
     </div>
   </div>
 
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="ფოტო">
+    <button id="lbClose" class="lb-btn lb-close" type="button" aria-label="დახურვა">×</button>
+    <button id="lbPrev" class="lb-btn lb-prev" type="button" aria-label="წინა ფოტო"><i class="fa-solid fa-chevron-left"></i></button>
+    <img id="lbImg" alt="ნანახი ძაღლის ფოტო">
+    <button id="lbNext" class="lb-btn lb-next" type="button" aria-label="შემდეგი ფოტო"><i class="fa-solid fa-chevron-right"></i></button>
+  </div>
+
   <nav class="bottom-nav" id="bottomNav" style="display:none">
     <button class="nav-item active" data-tab="map"><i class="fa-solid fa-map-location-dot"></i><span>რუკა</span></button>
     <button class="nav-item user-only" data-tab="profile"><i class="fa-solid fa-user"></i><span>ჩემი პროფილი</span></button>
@@ -806,15 +826,15 @@ function distM(a, b) {
   const h = Math.sin(dLa / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLn / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(h));
 }
-function compress(file) { // მაქს. 800px, JPEG 75%
+function compress(file) { // მაქს. 1200px, JPEG 80%
   return new Promise((res, rej) => {
     const img = new Image(), url = URL.createObjectURL(file);
     img.onload = () => {
-      const s = Math.min(1, 800 / Math.max(img.width, img.height));
+      const s = Math.min(1, 1200 / Math.max(img.width, img.height));
       const c = document.createElement('canvas');
       c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      c.toBlob(b => { URL.revokeObjectURL(url); b ? res(b) : rej(new Error('ფოტო ვერ დამუშავდა')); }, 'image/jpeg', 0.75);
+      c.toBlob(b => { URL.revokeObjectURL(url); b ? res(b) : rej(new Error('ფოტო ვერ დამუშავდა')); }, 'image/jpeg', 0.8);
     };
     img.onerror = () => rej(new Error('ფოტო ვერ გაიხსნა'));
     img.src = url;
@@ -1455,11 +1475,18 @@ function notifyNew() {
   });
   seenSos = ids;
 }
+let pendingStray = ((new URLSearchParams(location.search).get('stray') || '').match(/^[0-9a-f-]{36}$/i) || [null])[0];
 async function loadSos() {
   const at = me || FALLBACK;
   if (user) { try { sosList = await A.activeSos(at.lat, at.lng); } catch (e) { console.warn('sos:', e); } } else sosList = [];
-  try { strayList = await A.activeStrays(at.lat, at.lng); } catch (e) { console.warn('stray:', e); strayList = []; }
+  let loaded = true;
+  try { strayList = await A.activeStrays(at.lat, at.lng); } catch (e) { console.warn('stray:', e); strayList = []; loaded = false; }
   drawSos(); drawStrays(); updateBanner(); notifyNew(); drawSightings();
+  if (pendingStray && loaded) {   // გაზიარებული ბმულით მოსული განცხადების გახსნა
+    const x = strayList.find(v => v.id === pendingStray); pendingStray = null;
+    history.replaceState(null, '', location.pathname);
+    if (x) { map.setView([x.lat, x.lng], 16); openStray(x); } else toast('ეს განცხადება აღარ არის აქტიური');
+  }
 }
 // ტექსტში ბმულებს (http/https/www) აქცევს დასაჭერ ბმულებად. სხვა პროტოკოლები (მაგ. javascript:) არ ჩაითვლება
 function linkify(text) {
@@ -1488,31 +1515,76 @@ function strayPhotos(x) {
   if (DEMO) return [x.photo_url, ...(x.extra_urls || [])].filter(Boolean);
   return [x.photo_path, ...(x.extra_photos || [])].filter(Boolean).map(pp => A.photoUrl({ photo_path: pp }));
 }
+function safeUrl(raw) {   // მხოლოდ http/https
+  const url = raw.replace(/[.,;:!?)]+$/, ''), href = /^www\./i.test(url) ? 'https://' + url : url;
+  try { const u = new URL(href); return (u.protocol === 'https:' || u.protocol === 'http:') ? href : ''; } catch (e) { return ''; }
+}
+function findContact(x) {   // ტელეფონი ან ბმული კონტაქტის/აღწერის ტექსტიდან
+  const text = [x.contact, x.note].filter(Boolean).join(' ');
+  const ph = text.match(/\+?\d(?:[\s-]?\d){8,13}/), ur = text.match(/https?:\/\/[^\s<>"']+|www\.[^\s<>"']+/i);
+  return { phone: ph ? ph[0].replace(/[^\d+]/g, '') : '', link: ur ? safeUrl(ur[0]) : '' };
+}
+async function shareStray(x) {
+  const url = location.origin + location.pathname + '?stray=' + x.id;
+  const text = 'დაკარგული ძაღლი Dogify-ზე' + (x.note ? ': ' + x.note.slice(0, 120) : '');
+  try { if (navigator.share) { await navigator.share({ title: 'Dogify: დაკარგული ძაღლი', text, url }); return; } }
+  catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); toast('ბმული დაკოპირდა'); } catch (e) { prompt('დააკოპირეთ ბმული:', url); }
+}
+/* ფოტოს სრულეკრანიანი ნახვა */
+let lb = { urls: [], i: 0 };
+function lbRender() {
+  $('lbImg').src = lb.urls[lb.i] || '';
+  $('lbPrev').classList.toggle('hidden', lb.urls.length < 2);
+  $('lbNext').classList.toggle('hidden', lb.urls.length < 2);
+}
+function openLightbox(urls, i) { lb = { urls, i }; lbRender(); $('lightbox').classList.remove('hidden'); $('lbClose').focus(); }
+function closeLightbox() { $('lightbox').classList.add('hidden'); $('lbImg').removeAttribute('src'); }
+$('lbClose').onclick = closeLightbox;
+$('lbPrev').onclick = e => { e.stopPropagation(); lb.i = (lb.i + lb.urls.length - 1) % lb.urls.length; lbRender(); };
+$('lbNext').onclick = e => { e.stopPropagation(); lb.i = (lb.i + 1) % lb.urls.length; lbRender(); };
+$('lightbox').onclick = e => { if (e.target === $('lightbox')) closeLightbox(); };
+document.addEventListener('keydown', e => {
+  if ($('lightbox').classList.contains('hidden')) return;
+  if (e.key === 'Escape') closeLightbox();
+  else if (e.key === 'ArrowLeft' && lb.urls.length > 1) $('lbPrev').click();
+  else if (e.key === 'ArrowRight' && lb.urls.length > 1) $('lbNext').click();
+});
+
 function openStray(x) {
   const d = me ? distM(me, x) : null;
   const urls = strayPhotos(x);
-  const ph = el('div', { className: 'stray-photo big' });
-  const showPhoto = u => { ph.style.backgroundImage = u ? 'url("' + u.replace(/"/g, '%22') + '")' : ''; };
-  showPhoto(urls[0]);
-  const nodes = [el('h3', { textContent: x.is_mine ? 'შენ დაამატე ეს ძაღლი' : 'ნანახია დაკარგული ძაღლი' }), ph];
-  if (urls.length > 1) {
-    const row = el('div', { className: 'thumb-row' });
-    urls.forEach((u, i) => {
-      const t = el('button', { className: 'thumb' + (i === 0 ? ' on' : ''), type: 'button' });
-      t.style.backgroundImage = 'url("' + u.replace(/"/g, '%22') + '")';
-      t.setAttribute('aria-label', 'ფოტო ' + (i + 1));
-      t.onclick = () => { showPhoto(u); row.querySelectorAll('.thumb').forEach(b => b.classList.remove('on')); t.classList.add('on'); };
-      row.append(t);
-    });
-    nodes.push(row);
+  let cur = 0;
+  const nodes = [el('h3', { textContent: x.is_mine ? 'შენ დაამატე ეს ძაღლი' : 'ნანახია დაკარგული ძაღლი' })];
+  if (urls.length) {
+    const img = el('img', { className: 'stray-img', alt: 'ნანახი ძაღლის ფოტო. დააჭირეთ გასადიდებლად', src: urls[0] });
+    img.onclick = () => openLightbox(urls, cur);
+    nodes.push(img);
+    if (urls.length > 1) {
+      const row = el('div', { className: 'thumb-row' });
+      urls.forEach((u, i) => {
+        const t = el('button', { className: 'thumb' + (i === 0 ? ' on' : ''), type: 'button' });
+        t.style.backgroundImage = 'url("' + u.replace(/"/g, '%22') + '")';
+        t.setAttribute('aria-label', 'ფოტო ' + (i + 1));
+        t.onclick = () => { cur = i; img.src = u; row.querySelectorAll('.thumb').forEach(b => b.classList.remove('on')); t.classList.add('on'); };
+        row.append(t);
+      });
+      nodes.push(row);
+    }
   }
   nodes.push(el('p', { textContent: ago(x.created_at) + (d !== null && !x.is_mine ? ' · ' + fmtDist(d) + '-ში' : '') }));
   if (x.note) nodes.push(el('p', {}, linkify(x.note)));
-  if (x.contact) {
-    const c = x.contact, digits = c.replace(/[^\d+]/g, '');
-    if (/https?:\/\/|www\./i.test(c)) nodes.push(el('p', {}, 'კონტაქტი: ', linkify(c)));
-    else nodes.push(digits.length >= 7 ? el('a', { href: 'tel:' + digits, className: 'tel-link', textContent: 'კონტაქტი: ' + c }) : el('p', { textContent: 'კონტაქტი: ' + c }));
-  }
+  if (x.contact) nodes.push(el('p', {}, 'კონტაქტი: ', linkify(x.contact)));
+
+  // მოქმედებები: დარეკვა / ბმული, მიმართულება, გაზიარება
+  const c = findContact(x), acts = [];
+  if (c.phone) acts.push(el('a', { className: 'act primary', href: 'tel:' + c.phone, innerHTML: '<i class="fa-solid fa-phone"></i> დარეკვა' }));
+  else if (c.link) acts.push(el('a', { className: 'act primary', href: c.link, target: '_blank', rel: 'noopener noreferrer nofollow', innerHTML: '<i class="fa-solid fa-arrow-up-right-from-square"></i> ბმული' }));
+  acts.push(el('a', { className: 'act', href: 'https://www.google.com/maps/dir/?api=1&destination=' + x.lat + ',' + x.lng, target: '_blank', rel: 'noopener noreferrer', innerHTML: '<i class="fa-solid fa-route"></i> მიმართულება' }));
+  acts.push(el('button', { className: 'act', type: 'button', innerHTML: '<i class="fa-solid fa-share-nodes"></i> გაზიარება', onclick: () => shareStray(x) }));
+  nodes.push(el('div', { className: 'act-row' }, ...acts));
+  if (!c.phone && !c.link && !x.is_mine) nodes.push(el('p', { className: 'muted-line', textContent: 'ავტორმა კონტაქტი არ მიუთითა. გაუზიარეთ განცხადება და დაეხმარეთ პატრონის პოვნაში.' }));
+
   if (x.is_mine) nodes.push(el('button', {
     className: 'btn-login', textContent: 'აღარ არის აქ / პატრონს ჩაბარდა',
     onclick: async () => {
