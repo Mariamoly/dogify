@@ -734,7 +734,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
       <p>Dogify-ის სპეციალური ფუნქციების (SOS) გამოყენებისას დამატებით მოქმედებს შემდეგი წესები:</p>
       <ul>
         <li>პლატფორმით სარგებლობა შეუძლია მხოლოდ 18 წელს მიღწეულ პირს.</li>
-        <li>დაკარგული ან ნანახი ძაღლის განცხადება ყველა ვიზიტორს (რეგისტრაციის გარეშეც) ჩანს მთელ რუკაზე 48 საათის განმავლობაში, შემდეგ ავტომატურად იმალება.</li>
+        <li>დაკარგული ან ნანახი ძაღლის განცხადება ყველა ვიზიტორს (რეგისტრაციის გარეშეც) ჩანს მთელ რუკაზე 30 დღის განმავლობაში, შემდეგ ავტომატურად იმალება. განცხადების დამატებისას სავალდებულოა ტელეფონის ნომრის ან ბმულის მითითება, რომ პატრონთან დაკავშირება შეძლონ.</li>
         <li>განცხადებებში კონტაქტის (მაგ. ტელეფონის) მითითება ნებაყოფლობითია და ის ყველა ვიზიტორს (რეგისტრაციის გარეშეც) ეჩვენება.</li>
         <li>ფოტოზე ადამიანები არ უნდა ჩანდეს. ცრუ განგაშის ან ყალბი განცხადების გავრცელება აკრძალულია (იხ. მუხლი 5.2).</li>
         <li>ნებისმიერ განგაშზე ან განცხადებაზე მომხმარებელს შეუძლია საჩივრის დაფიქსირება ღილაკით „დაარეპორტე“. როცა განცხადებაზე სამი სხვადასხვა მომხმარებელი დააფიქსირებს საჩივარს, ის რუკიდან ავტომატურად იმალება და შესაძლოა განიხილოს ადმინისტრაციამ (იხ. მუხლი 8).</li>
@@ -1387,7 +1387,8 @@ function fmtDist(m) { return m < 1000 ? Math.max(50, Math.round(m / 50) * 50) + 
 function ago(ts) {
   const m = Math.floor((Date.now() - new Date(ts)) / 60000);
   if (m < 1) return 'ახლახანს';
-  return m < 60 ? m + ' წთ-ის წინ' : Math.floor(m / 60) + ' სთ-ის წინ';
+  if (m < 60) return m + ' წთ-ის წინ';
+  return m < 1440 ? Math.floor(m / 60) + ' სთ-ის წინ' : Math.floor(m / 1440) + ' დღის წინ';
 }
 function el(tag, props, ...kids) { const n = document.createElement(tag); Object.assign(n, props || {}); kids.forEach(k => n.append(k)); return n; }
 function openSheet(...nodes) {
@@ -1405,6 +1406,7 @@ function sosError(e) {
   if (/sos_one_active|duplicate key/i.test(m)) return 'ამ ძაღლის SOS უკვე აქტიურია';
   if (/limit reached/i.test(m)) return 'დღეში მაქსიმუმ 2 SOS შეიძლება';
   if (/too many reports/i.test(m)) return 'ამ განგაშზე მაქსიმუმ 5 შეტყობინება შეიძლება';
+  if (/contact required/i.test(m)) return 'ჩაწერეთ ტელეფონი ან ბმული, რომ დაგიკავშირდნენ';
   if (/stray limit/i.test(m)) return 'დღეში მაქსიმუმ 5 ძაღლის დამატება შეიძლება';
   if (/alert not available/i.test(m)) return 'ეს განგაში უკვე დასრულებულია';
   return m || 'შეცდომა';
@@ -1524,6 +1526,7 @@ function findContact(x) {   // ტელეფონი ან ბმული �
   const ph = text.match(/\+?\d(?:[\s-]?\d){8,13}/), ur = text.match(/https?:\/\/[^\s<>"']+|www\.[^\s<>"']+/i);
   return { phone: ph ? ph[0].replace(/[^\d+]/g, '') : '', link: ur ? safeUrl(ur[0]) : '' };
 }
+const hasContact = t => /\+?\d(?:[\s-]?\d){8,13}/.test(t || '') || /https?:\/\/|www\./i.test(t || '');   // ტელეფონი ან ბმული
 async function shareStray(x) {
   const url = location.origin + location.pathname + '?stray=' + x.id;
   const text = 'დაკარგული ძაღლი Dogify-ზე' + (x.note ? ': ' + x.note.slice(0, 120) : '');
@@ -1645,8 +1648,9 @@ function openStrayForm() {
       grid.append(add);
     }
   }
-  const note = el('textarea', { rows: 3, maxLength: 500, placeholder: 'აღწერა, ჯიში, ფერი, ტელეფონი ან FB პოსტის ბმული...', value: d.note });
-  note.setAttribute('aria-label', 'დეტალები და კონტაქტი'); note.oninput = () => { d.note = note.value; };
+  const note = el('textarea', { rows: 3, maxLength: 500, placeholder: 'ტელეფონი ან ბმული + აღწერა (ფერი, ჯიში, სად ნახეთ)...', value: d.note });
+  note.setAttribute('aria-label', 'დეტალები და კონტაქტი'); note.setAttribute('aria-required', 'true');
+  const reqNote = el('span', { className: 'req', textContent: hasContact(d.note) ? '' : 'სავალდებულოა' });
   const has = !!d.loc;
   const gps = el('button', { className: 'loc-gps', type: 'button', onclick: useMyLocation });
   gps.innerHTML = '<i class="fa-solid fa-location-crosshairs"></i>'; gps.setAttribute('aria-label', 'ჩემი ლოკაცია');
@@ -1655,23 +1659,30 @@ function openStrayForm() {
       el('b', { textContent: has ? 'ადგილი მონიშნულია' : 'ადგილი არ არის არჩეული' }),
       el('span', { textContent: has ? 'საჭიროების შემთხვევაში შეგიძლიათ შეცვალოთ' : 'მონიშნეთ რუკაზე ან გამოიყენეთ ჩემი ლოკაცია' })),
     el('button', { className: 'loc-pin', type: 'button', textContent: has ? 'შეცვლა' : 'მონიშვნა', onclick: startPick }));
-  const ready = d.photos.length > 0 && has;
+  const missing = () => !d.photos.length ? 'დაამატეთ ფოტო' : !hasContact(d.note) ? 'ჩაწერეთ ტელეფონი ან ბმული, რომ დაგიკავშირდნენ' : !d.loc ? 'მონიშნეთ ადგილი რუკაზე' : '';
   const pub = el('button', {
-    className: 'btn-pub' + (ready ? ' ready' : ''), type: 'button', textContent: 'გამოქვეყნება',
-    onclick: e => ready ? publishStray(e.currentTarget) : toast(!d.photos.length ? 'დაამატეთ ფოტო' : 'მონიშნეთ ადგილი რუკაზე')
+    className: 'btn-pub', type: 'button', textContent: 'გამოქვეყნება',
+    onclick: e => { const why = missing(); why ? toast(why) : publishStray(e.currentTarget); }
   });
-  pub.setAttribute('aria-disabled', ready ? 'false' : 'true');
+  const refresh = () => {
+    const ok = !missing();
+    pub.classList.toggle('ready', ok); pub.setAttribute('aria-disabled', ok ? 'false' : 'true');
+    reqNote.textContent = hasContact(d.note) ? '' : 'სავალდებულოა';
+  };
+  note.oninput = () => { d.note = note.value; refresh(); };
+  refresh();
   openSheet(
     el('h3', { textContent: 'ნანახი / დაკარგული ძაღლი' }),
     el('p', { textContent: 'დაამატეთ 1-3 ფოტო სხვადასხვა რაკურსით. ფოტოზე ადამიანები არ უნდა ჩანდეს.' }),
     grid, inp,
-    el('div', { className: 'sec-head' }, el('span', { textContent: 'დეტალები და კონტაქტი' })), note,
+    el('div', { className: 'sec-head' }, el('span', { textContent: 'დეტალები და კონტაქტი' }), reqNote), note,
     el('div', { className: 'sec-head' }, el('span', { textContent: 'მდებარეობა' }), el('span', { className: 'req', textContent: has ? '' : 'სავალდებულოა' })), card,
     pub);
 }
 async function publishStray(btn) {
   const d = strayDraft;
   if (!d.photos.length) return toast('დაამატეთ ძაღლის ფოტო');
+  if (!hasContact(d.note)) return toast('ჩაწერეთ ტელეფონი ან ბმული, რომ დაგიკავშირდნენ');
   if (!d.loc) return toast('მონიშნეთ ადგილი რუკაზე');
   btn.disabled = true;
   try {
