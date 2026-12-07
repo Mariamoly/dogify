@@ -2,6 +2,8 @@
 <html lang="ka">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https://oyqcbyygxcpilunvtuwh.supabase.co https://tile.openstreetmap.org https://*.basemaps.cartocdn.com https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://oyqcbyygxcpilunvtuwh.supabase.co wss://oyqcbyygxcpilunvtuwh.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-W9RMCPM3');</script>
 <!-- End Google Tag Manager -->
@@ -414,6 +416,19 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 .lb-close{top:calc(14px + env(safe-area-inset-top));right:14px;font-size:1.7rem}
 .lb-prev{left:12px;top:50%;transform:translateY(-50%)}
 .lb-next{right:12px;top:50%;transform:translateY(-50%)}
+
+/* ---- გათამაშება: ბილეთები და საჩუქრები ---- */
+.drop-pin{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.25rem;border:3px solid #fff;box-shadow:0 4px 14px rgba(15,23,42,.35);animation:dropPulse 1.8s ease-in-out infinite}
+.drop-pin.ticket{background:#C8FF00;color:#0F172A}
+.drop-pin.gift{background:#B58CFF;color:#fff}
+@keyframes dropPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+@media (prefers-reduced-motion:reduce){.drop-pin{animation:none}}
+.gw-chip{position:absolute;top:128px;right:12px;z-index:1100;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:20px;border:2px solid #fff;background:#C8FF00;color:#0F172A;font-weight:800;font-size:.9rem;box-shadow:0 4px 14px rgba(15,23,42,.25)}
+.gw-chip.hidden{display:none}
+.gw-nums{display:flex;flex-wrap:wrap;gap:6px}
+.gw-nums span{background:#C8FF00;color:#0F172A;font-weight:700;font-size:.8rem;border-radius:10px;padding:4px 10px}
+.gw-nums span.win{background:#B58CFF;color:#fff}
+.gw-code{font-family:monospace;font-size:1.1rem;font-weight:800;background:#f1f3f5;border-radius:10px;padding:8px 12px;text-align:center;letter-spacing:.08em}
 </style>
 </head>
 <body class="guest">
@@ -503,6 +518,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
     <div id="screen-map" class="screen">
       <div id="map"></div>
       <button id="sosBanner" class="sos-banner hidden"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span id="sosBannerText"></span></button>
+      <button id="gwChip" class="gw-chip user-only hidden" type="button" aria-label="ჩემი ბილეთები"><i class="fa-solid fa-ticket" aria-hidden="true"></i><span id="gwChipN">0</span></button>
       <div id="sheet" class="sheet hidden" role="dialog" aria-label="SOS"></div>
       <div id="mapDock" class="map-dock">
         <button id="guestLogin" class="btn-login guest-only" type="button">შესვლა</button>
@@ -889,6 +905,11 @@ const real = {
     if (error) throw error;
   },
   async activeStrays() { const { data, error } = await sb.rpc('active_strays'); if (error) throw error; return data || []; },
+  async activeDrops() { const { data, error } = await sb.rpc('active_drops'); if (error) throw error; return data || []; },
+  async claimDrop(id) { const { data, error } = await sb.rpc('claim_drop', { p_id: id }); if (error) throw error; return data; },
+  async myTickets() { const { data, error } = await sb.rpc('my_tickets'); if (error) throw error; return data || []; },
+  async myPrizes() { const { data, error } = await sb.rpc('my_prizes'); if (error) throw error; return data || []; },
+  async giveawayCurrent() { const { data, error } = await sb.rpc('giveaway_current'); if (error) throw error; return (data && data[0]) || null; },
   async resolveStray(id) { const { error } = await sb.rpc('resolve_stray', { p_id: id }); if (error) throw error; },
   async activeSos() { const { data, error } = await sb.rpc('active_sos'); if (error) throw error; return data || []; },
   async createSos(dogId, lat, lng) { const { error } = await sb.rpc('create_sos', { p_dog_id: dogId, p_lat: lat, p_lng: lng }); if (error) throw error; },
@@ -950,6 +971,8 @@ const demo = {
     const st = demoStore.get();
     return [{ id: 'demo-stray-0', photo_path: '', lat: lat - .003, lng: lng + .002, note: 'ყავისფერი, მცირე ზომის, ყელსაბამით', contact: '', created_at: new Date(Date.now() - 12 * 60000).toISOString(), is_mine: false }, ...(st.strays || [])];
   },
+  async activeDrops() { return []; }, async claimDrop() { return { status: 'gone' }; },
+  async myTickets() { return []; }, async myPrizes() { return []; }, async giveawayCurrent() { return null; },
   async resolveStray(id) { const st = demoStore.get(); st.strays = (st.strays || []).filter(x => x.id !== id); demoStore.set(st); },
   async activeSos(lat, lng) {
     const s = demoStore.get();
@@ -1445,6 +1468,91 @@ function drawStrays() {
       .on('click', () => openStray(x)).addTo(strayGroup);
   });
 }
+
+/* ---------- გათამაშება: ბილეთები და საჩუქრები რუკაზე ---------- */
+let dropList = [], dropGroup = null, gwTick = 0;
+const GW_ERR = {
+  'login required': 'ბილეთის ასაღებად შედით ანგარიშში',
+  'email not confirmed': 'ჯერ დაადასტურეთ ელფოსტა (გამოგზავნილი წერილით)',
+  'dog profile required': 'ბილეთის ასაღებად საჭიროა ძაღლის პროფილი',
+  'slow down': 'ცოტა ხანში სცადეთ ისევ',
+  'too many attempts': 'ძალიან ბევრი მცდელობა. სცადეთ ერთი წუთის შემდეგ'
+};
+const gwError = e => { const m = (e && e.message) || ''; for (const k in GW_ERR) if (m.includes(k)) return GW_ERR[k]; return 'ვერ მოხერხდა. სცადეთ ისევ'; };
+async function loadDrops() {
+  try { dropList = await A.activeDrops(); } catch (e) { dropList = []; }
+  drawDrops();
+  if (user && (gwTick++ % 6 === 0)) refreshGw();
+}
+function drawDrops() {
+  if (!layer) return;
+  if (dropGroup) layer.removeLayer(dropGroup);
+  dropGroup = L.layerGroup().addTo(layer);
+  dropList.forEach(d => {
+    const kind = d.kind === 'gift' ? 'gift' : 'ticket';
+    const pin = el('div', { className: 'drop-pin ' + kind });
+    pin.innerHTML = kind === 'gift' ? '<i class="fa-solid fa-gift"></i>' : '<i class="fa-solid fa-ticket"></i>';
+    L.marker([d.lat, d.lng], { icon: L.divIcon({ className: '', html: pin, iconSize: [46, 46], iconAnchor: [23, 23] }), zIndexOffset: 900, title: kind === 'gift' ? 'საჩუქარი' : 'ბილეთი' })
+      .on('click', () => openDrop(d)).addTo(dropGroup);
+  });
+}
+async function refreshGw() {
+  const chip = $('gwChip');
+  try {
+    const g = await A.giveawayCurrent();
+    chip.classList.toggle('hidden', !g);
+    if (g) $('gwChipN').textContent = String(g.my_tickets);
+  } catch (e) { chip.classList.add('hidden'); }
+}
+function openDrop(d) {
+  const gift = d.kind === 'gift';
+  if (!user) { showAuth(gift ? 'საჩუქრის ასაღებად შედით ან დარეგისტრირდით' : 'ბილეთის ასაღებად შედით ან დარეგისტრირდით'); return; }
+  const btn = el('button', { className: 'btn-login', type: 'button', textContent: gift ? 'გახსენი საჩუქარი' : 'აიღე ბილეთი' });
+  btn.onclick = async () => {
+    btn.disabled = true;
+    try { showDropResult(await A.claimDrop(d.id)); }
+    catch (e) { toast(gwError(e)); btn.disabled = false; return; }
+    await loadDrops(); refreshGw();
+  };
+  openSheet(
+    el('h3', { textContent: gift ? '🎁 დღის საჩუქარი' : '🎟 გათამაშების ბილეთი' }),
+    el('p', { textContent: gift ? 'პირველს, ვინც გახსნის, საჩუქარი ერგება. მიდის 30 დღეში ერთხელ.' : 'ბილეთი უფასოა. რაც მეტი გაქვს, მით მეტი შანსია გათამაშებაში.' }),
+    btn);
+}
+function showDropResult(r) {
+  const st = r && r.status;
+  if (st === 'ticket') {
+    openSheet(el('h3', { textContent: '🎟 ბილეთი შენია!' }),
+      el('p', { textContent: 'ბილეთი #' + r.ticket_no + ' · ' + (r.giveaway || '') }),
+      el('p', { textContent: 'ჩემი ბილეთები ამ გათამაშებაში: ' + r.total }));
+  } else if (st === 'prize') {
+    openSheet(el('h3', { textContent: '🎉 გილოცავთ, საჩუქარი მოიგეთ!' }),
+      el('p', { textContent: (r.title || '') + (r.description ? ' · ' + r.description : '') }),
+      el('div', { className: 'gw-code', textContent: r.code }),
+      el('p', { textContent: 'ეს კოდი შეინახეთ. საჩუქრის მისაღებად მოგვწერეთ: ' + CONTACT_EMAIL }));
+  } else if (st === 'daily_limit') {
+    openSheet(el('h3', { textContent: 'დღევანდელი ლიმიტი ამოიწურა' }), el('p', { textContent: 'დღეში მაქსიმუმ ' + r.limit + ' ბილეთის აღებაა შესაძლებელი. ხვალ ისევ სცადეთ!' }));
+  } else if (st === 'prize_limit') {
+    openSheet(el('h3', { textContent: 'საჩუქარი უკვე გაქვთ' }), el('p', { textContent: 'საჩუქრის მოგება შესაძლებელია ' + r.days + ' დღეში ერთხელ.' }));
+  } else {
+    openSheet(el('h3', { textContent: 'ეს უკვე აღებულია' }), el('p', { textContent: 'სხვამ გაასწრო. ახალი ბილეთები რუკაზე ხშირად ჩნდება!' }));
+  }
+}
+async function openMyTickets() {
+  let g = null, tk = [], pr = [];
+  try { [g, tk, pr] = await Promise.all([A.giveawayCurrent(), A.myTickets(), A.myPrizes()]); } catch (e) { toast(gwError(e)); return; }
+  const nodes = [el('h3', { textContent: '🎟 ჩემი ბილეთები' })];
+  if (g) nodes.push(el('p', { textContent: g.title + ' · დასრულდება ' + new Date(g.ends_at).toLocaleDateString('ka-GE') + ' · ჩემი ბილეთი: ' + g.my_tickets + ' / სულ: ' + g.total_tickets }));
+  if (tk.length) nodes.push(el('div', { className: 'gw-nums' }, ...tk.map(t => el('span', { className: t.is_winner ? 'win' : '', textContent: '#' + t.ticket_no + (t.is_winner ? ' 🏆' : '') }))));
+  else nodes.push(el('p', { textContent: 'ბილეთები ჯერ არ გაქვთ. მოძებნეთ 🎟 რუკაზე და დააჭირეთ.' }));
+  if (pr.length) {
+    nodes.push(el('h3', { textContent: '🎁 ჩემი საჩუქრები' }));
+    pr.forEach(p => nodes.push(el('p', { textContent: p.title + ' · კოდი:' }), el('div', { className: 'gw-code', textContent: p.claim_code })));
+    nodes.push(el('p', { textContent: 'საჩუქრის მისაღებად მოგვწერეთ: ' + CONTACT_EMAIL }));
+  }
+  openSheet(...nodes);
+}
+$('gwChip').onclick = openMyTickets;
 const allItems = () => [...sosList.map(a => ({ kind: 'sos', a })), ...strayList.map(a => ({ kind: 'stray', a }))];
 const openItem = t => t.kind === 'sos' ? openAlert(t.a) : openStray(t.a);
 function updateBanner() {
@@ -1483,7 +1591,7 @@ async function loadSos() {
   if (user) { try { sosList = await A.activeSos(at.lat, at.lng); } catch (e) { console.warn('sos:', e); } } else sosList = [];
   let loaded = true;
   try { strayList = await A.activeStrays(at.lat, at.lng); } catch (e) { console.warn('stray:', e); strayList = []; loaded = false; }
-  drawSos(); drawStrays(); updateBanner(); notifyNew(); drawSightings();
+  drawSos(); drawStrays(); updateBanner(); notifyNew(); drawSightings(); loadDrops();
   if (pendingStray && loaded) {   // გაზიარებული ბმულით მოსული განცხადების გახსნა
     const x = strayList.find(v => v.id === pendingStray); pendingStray = null;
     history.replaceState(null, '', location.pathname);
