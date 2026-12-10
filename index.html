@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https://oyqcbyygxcpilunvtuwh.supabase.co https://tile.openstreetmap.org https://*.basemaps.cartocdn.com https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://oyqcbyygxcpilunvtuwh.supabase.co wss://oyqcbyygxcpilunvtuwh.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<style id="antiframe">html{display:none}</style>
+<style id="antiframe">html{display:none}
+</style>
 <script>if (window.top === window.self) { document.getElementById("antiframe").remove(); } else { try { window.top.location = window.self.location; } catch (e) { /* ჩარჩოში ცარიელი გვერდი რჩება */ } }</script>
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-W9RMCPM3');</script>
@@ -445,6 +446,24 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 .ny.bell{width:22px;right:-11px;top:24px;transform-origin:50% 8%;animation:nySwing 1.3s ease-in-out infinite}
 @keyframes nySwing{0%,100%{transform:rotate(-13deg)}50%{transform:rotate(13deg)}}
 @media (prefers-reduced-motion:reduce){.ny.bell{animation:none}}
+
+/* ---- პირველი შესვლის ტური ---- */
+.tour{position:fixed;inset:0;z-index:4500}
+.tour-dim{position:absolute;inset:0;background:rgba(15,23,42,.55)}
+.tour-spot{position:absolute;border-radius:28px;box-shadow:0 0 0 9999px rgba(15,23,42,.55),0 0 0 3px #C8FF00;pointer-events:none;transition:all .25s ease}
+.tour-card{position:absolute;left:50%;bottom:104px;transform:translateX(-50%);width:min(360px,calc(100% - 32px));background:#fff;border-radius:20px;padding:18px 18px 16px;box-shadow:0 10px 36px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:8px}
+.tour-card.mid{bottom:auto;top:50%;transform:translate(-50%,-50%)}
+.tour-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tour-dots{display:flex;gap:5px}
+.tour-dots i{width:7px;height:7px;border-radius:50%;background:#dee2e6}
+.tour-dots i.on{background:#0F172A;width:18px;border-radius:4px}
+.tour-lang{background:#f1f3f5;border:0;border-radius:12px;padding:5px 12px;font-weight:700;font-size:.78rem;color:#0F172A}
+.tour-card h3{font-size:1.08rem;color:#0F172A}
+.tour-card p{font-size:.9rem;line-height:1.45;color:#495057}
+.tour-btns{display:flex;gap:8px;margin-top:6px}
+.tour-btns .btn-login{margin-top:0;flex:1}
+.tour-btns .btn-link{flex:none;padding:0 6px}
+@media (prefers-reduced-motion:reduce){.tour-spot{transition:none}}
 </style>
 </head>
 <body class="guest">
@@ -1994,14 +2013,79 @@ async function route() {
     clearInterval(pollTimer); mapStarted = false; seenSos = null; sosList = []; strayList = []; closeSheet();
     if (!user) {   // სტუმრის რეჟიმი: რუკა ავტორიზაციის გარეშე
       dog = null; walking = false; setWalkUI(false); $('password').value = ''; setCodeStep(false);
-      show('map'); await startMap(); return;
+      show('map'); await startMap(); setTimeout(maybeTour, 900); return;
     }
     dog = await A.getDog(user.id);
     if (!dog) return show('dog');
     fillProfile();
-    show('map'); await startMap();
+    show('map'); await startMap(); setTimeout(maybeTour, 900);
   } catch (e) { toast('შეცდომა: ' + (e.message || e)); show('map'); }
 }
+
+/* ---------- პირველი შესვლის ტური (ქართული / English) ---------- */
+const TOUR_KEY = 'dogify_tour_v1', TOUR_LANG_KEY = 'dogify_tour_lang';
+const TOUR_TXT = {
+  ka: {
+    next: 'შემდეგი', done: 'დაწყება', skip: 'გამოტოვება', lang: 'EN',
+    steps: [
+      { t: 'მოგესალმებით Dogify-ზე 🐾', p: 'რუკაზე ხედავთ თქვენს ახლოს მოსეირნე ძაღლებს. მოკლე გზამკვლევი ერთ წუთში აგიხსნით ყველაფერს.' },
+      { t: 'პინები', p: 'ყოველი პინი ერთი ძაღლია. დააჭირეთ პინს და გაიგებთ სახელს, ჯიშს და ასაკს.' },
+      { t: 'სეირნობა', p: 'ძაღლს რომ გაასეირნებთ, ჩართეთ ეს ღილაკი. თქვენი ძაღლი რუკაზე გამოჩნდება და სხვა მეპატრონეები მას ნახავენ. დასრულებისას გამორთეთ.', guestT: 'შესვლა', guestP: 'შედით ან დარეგისტრირდით, რომ თქვენი ძაღლი რუკაზე გამოჩნდეს. რუკის ნახვა რეგისტრაციის გარეშეც შეგიძლიათ.' },
+      { t: 'SOS', p: 'დაკარგეთ ან იპოვეთ ძაღლი? დააჭირეთ SOS-ს და მონიშნეთ რუკაზე, ახლოს მყოფ მომხმარებლებს შეტყობინება გამოუჩნდებათ. საჭიროა რეგისტრაცია, ეს სპამისგან გვიცავს.' },
+      { t: 'ჩემი ადგილი', p: 'ეს ღილაკი რუკას თქვენს ადგილმდებარეობაზე გადაიყვანს. ბრაუზერს ლოკაციის დაშვება უნდა მისცეთ.' },
+      { t: 'მზად ხართ! 🐕', p: 'ტკბილი სეირნობა გისურვებთ.' }
+    ]
+  },
+  en: {
+    next: 'Next', done: 'Start', skip: 'Skip', lang: 'ქარ',
+    steps: [
+      { t: 'Welcome to Dogify 🐾', p: 'The map shows dogs out for a walk near you. This quick guide explains everything in a minute.' },
+      { t: 'Pins', p: 'Each pin is one dog. Tap a pin to see the name, breed and age.' },
+      { t: 'Walking', p: 'When you take your dog out, switch this on. Your dog appears on the map and other owners can see it. Switch it off when you are done.', guestT: 'Log in', guestP: 'Log in or sign up to show your dog on the map. You can browse the map without an account.' },
+      { t: 'SOS', p: 'Lost or found a dog? Tap SOS and mark it on the map, and nearby users will get an alert. An account is required, it protects us from spam.' },
+      { t: 'My location', p: 'This button moves the map to your location. Your browser needs to be allowed to share it.' },
+      { t: "You're all set! 🐕", p: 'Enjoy your walks.' }
+    ]
+  }
+};
+let tourOpen = false;
+function tourSeen() { try { return !!localStorage.getItem(TOUR_KEY); } catch (e) { return false; } }
+function tourMark() { try { localStorage.setItem(TOUR_KEY, '1'); } catch (e) { /* არაა კრიტიკული */ } }
+function maybeTour() {
+  if (tourOpen || tourSeen() || !$('legal').classList.contains('hidden')) return;
+  if (!$('screen-map').classList.contains('active')) return;
+  tourOpen = true;
+  let lang = 'ka', i = 0;
+  try { if (localStorage.getItem(TOUR_LANG_KEY) === 'en') lang = 'en'; } catch (e) { /* ნაგულისხმევი */ }
+  const targets = [null, null, () => user ? $('walkToggle') : $('guestLogin'), () => $('sos'), () => $('locate'), null];
+  const root = el('div', { className: 'tour', role: 'dialog' }); root.setAttribute('aria-modal', 'true');
+  const dim = el('div', { className: 'tour-dim' }), spot = el('div', { className: 'tour-spot' }), card = el('div', { className: 'tour-card' });
+  root.append(dim, spot, card); document.body.append(root);
+  function finish() { tourMark(); tourOpen = false; window.removeEventListener('resize', draw); document.removeEventListener('keydown', onKey); root.remove(); }
+  function onKey(e) { if (e.key === 'Escape') finish(); }
+  function draw() {
+    const T = TOUR_TXT[lang], st = T.steps[i], guestStep = !user && st.guestT;
+    const tg = targets[i] && targets[i]();
+    const r = tg && tg.getBoundingClientRect();
+    const hasT = r && r.width > 0;
+    dim.style.display = hasT ? 'none' : 'block';
+    spot.style.display = hasT ? 'block' : 'none';
+    if (hasT) Object.assign(spot.style, { left: (r.left - 6) + 'px', top: (r.top - 6) + 'px', width: (r.width + 12) + 'px', height: (r.height + 12) + 'px' });
+    card.className = 'tour-card' + (hasT ? '' : ' mid');
+    const dots = el('div', { className: 'tour-dots' }, ...T.steps.map((_, k) => el('i', { className: k === i ? 'on' : '' })));
+    const lg = el('button', { className: 'tour-lang', type: 'button', textContent: T.lang, onclick: () => { lang = lang === 'ka' ? 'en' : 'ka'; try { localStorage.setItem(TOUR_LANG_KEY, lang); } catch (e) { /* არაა კრიტიკული */ } draw(); } });
+    const last = i === T.steps.length - 1;
+    const nx = el('button', { className: 'btn-login', type: 'button', textContent: last ? T.done : T.next, onclick: () => { if (last) finish(); else { i++; draw(); } } });
+    const sk = el('button', { className: 'btn-link', type: 'button', textContent: T.skip, onclick: finish });
+    card.replaceChildren(el('div', { className: 'tour-top' }, dots, lg),
+      el('h3', { textContent: guestStep ? st.guestT : st.t }), el('p', { textContent: guestStep ? st.guestP : st.p }),
+      el('div', { className: 'tour-btns' }, ...(last ? [nx] : [sk, nx])));
+    nx.focus();
+  }
+  window.addEventListener('resize', draw); document.addEventListener('keydown', onKey);
+  draw();
+}
+
 if (DEMO) $('demoBanner').classList.remove('hidden');
 A.onAuth(route);
 route();
