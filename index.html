@@ -466,7 +466,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){.tour-spot{transition:none}}
 
 /* ---- სერვისები (მაღაზია, ვეტი, გრუმინგი, სასტუმრო, კაფე) ---- */
-.map-side{position:absolute;right:16px;bottom:92px;z-index:1100;display:flex;flex-direction:column-reverse;gap:12px}
+.map-side{position:absolute;left:12px;top:150px;z-index:1100;display:flex;flex-direction:column;gap:12px}
 .svc-btn{position:relative;flex:none;width:48px;height:48px;border-radius:50%;border:2px solid #fff;background:#fff;color:#0F172A;font-size:1.1rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(15,23,42,.25)}
 .svc-btn.lost{color:#FF4D4D}
 .svc-btn.lost.active{background:#FF4D4D;color:#fff;box-shadow:0 0 0 4px rgba(255,77,77,.3),0 4px 14px rgba(255,77,77,.45)}
@@ -489,8 +489,8 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 .svc-act a.alt{background:#f1f3f5}
 .svc-row{display:flex;gap:10px;font-size:.88rem;color:#495057;align-items:flex-start}
 .svc-row i{width:18px;text-align:center;color:#0F172A;margin-top:3px}
-@media (min-width:500px){.map-side{right:calc(50% - 215px + 16px);bottom:160px}.svc-list{bottom:160px}.svc-chips{left:calc(50% - 215px);right:calc(50% - 215px)}}
-body.guest .map-side,body.guest .svc-list{bottom:92px}
+@media (min-width:500px){.map-side{left:calc(50% - 215px + 12px);top:150px}.svc-list{bottom:160px}.svc-chips{left:calc(50% - 215px);right:calc(50% - 215px)}}
+body.guest .svc-list{bottom:92px}
 .svc-pin.lostp{background:#FF4D4D}.svc-pin.seenp{background:#F59F00}
 .svc-card .pet-marker{flex:none;width:44px;height:44px;position:relative;transform:none}
 </style>
