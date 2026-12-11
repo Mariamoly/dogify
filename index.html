@@ -479,6 +479,14 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 .svc-card small{display:block;color:#6c757d;font-size:.78rem;margin-top:2px}
 .svc-card .svc-d{margin-left:auto;flex:none;font-size:.78rem;font-weight:700;color:#495057}
 .svc-card .pet-marker{flex:none;width:44px;height:44px;position:relative;transform:none}
+.cat-chips{margin-top:8px;display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.cat-chips::-webkit-scrollbar{display:none}
+.cat-chip{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;border:0;background:#f1f3f5;color:#0F172A;font-size:.8rem;font-weight:700}
+.cat-chip.on{background:#0F172A;color:#fff}
+.cat-chip.on i{color:#C8FF00!important}
+.svc-card{border:1.5px solid #eef0f2;background:#fff;border-radius:20px;box-shadow:0 3px 12px rgba(15,23,42,.06)}
+.svc-card .svc-d{background:#C8FF00;color:#0F172A;border-radius:14px;padding:6px 10px;font-weight:800}
+.svc-card .pet-marker{width:52px;height:52px}
 .svc-act{display:flex;gap:8px}
 .svc-act a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;height:46px;border-radius:23px;background:#C8FF00;color:#0F172A;font-weight:700;font-size:.9rem;text-decoration:none}
 .svc-act a.alt{background:#f1f3f5}
@@ -2192,19 +2200,39 @@ function openPlace(p) {
   acts.append(el('a', { href: 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(p.lat + ',' + p.lng), target: '_blank', rel: 'noopener noreferrer', textContent: 'მარშრუტი' }));
   openSheet(head, ...rows, acts);
 }
-function openPlaceList() {
-  const items = [
-    ...(tabsOn.size ? placesShown() : svcAll).map(p => ({ d: svcDist(p), card: () => {
-      return el('button', { type: 'button', className: 'svc-card', onclick: () => { map.setView([p.lat, p.lng], 17); openPlace(p); } },
-        svcPin(p.category), el('div', {}, el('b', { textContent: p.name }), el('small', { textContent: svcOf(p.category).t + (p.address ? ' · ' + p.address : '') })),
-        el('span', { className: 'svc-d', textContent: fmtDist(svcDist(p)) })); } })),
-    ...(tabsOn.size ? lostShown() : allItems()).map(t => ({ d: svcDist(t.a), card: () => {
+let catSel = 'all';
+function catItems(sel) {
+  const pl = (sel === 'all' || sel !== 'lost') ? svcAll.filter(p => sel === 'all' || p.category === sel) : [];
+  const lo = (sel === 'all' || sel === 'lost') ? allItems() : [];
+  return [
+    ...pl.map(p => ({ d: svcDist(p), card: () => el('button', { type: 'button', className: 'svc-card', onclick: () => { map.setView([p.lat, p.lng], 17); openPlace(p); } },
+      svcPin(p.category), el('div', {}, el('b', { textContent: p.name }), el('small', { textContent: svcOf(p.category).t + (p.address ? ' · ' + p.address : '') })),
+      el('span', { className: 'svc-d', textContent: fmtDist(svcDist(p)) })) })),
+    ...lo.map(t => ({ d: svcDist(t.a), card: () => {
       const a = t.a, sos = t.kind === 'sos', pin = pinEl(a); pin.classList.add(sos ? 'sos' : 'stray');
+      const sub = [sos && a.breed, ago(a.created_at)].filter(Boolean).join(' · ');
+      const note = (a.note || '').slice(0, 70);
       return el('button', { type: 'button', className: 'svc-card', onclick: () => { map.setView([a.lat, a.lng], 16); openItem(t); } },
-        pin, el('div', {}, el('b', { textContent: sos ? a.name + ' დაიკარგა' : 'ნანახია დაკარგული ძაღლი' }), el('small', { textContent: (sos && a.breed ? a.breed + ' · ' : '') + ago(a.created_at) })),
+        pin, el('div', {}, el('b', { textContent: sos ? a.name + ' დაიკარგა' : 'ნანახია დაკარგული ძაღლი' }), el('small', { textContent: sub }), ...(note ? [el('small', { textContent: note })] : [])),
         el('span', { className: 'svc-d', textContent: fmtDist(svcDist(a)) })); } }))
   ].sort((x, y) => x.d - y.d);
-  openSheet(el('h3', { textContent: 'სია · ' + items.length }), ...(items.length ? items.map(x => x.card()) : [el('p', { textContent: 'ჯერ არაფერია' })]));
+}
+function openPlaceList() {
+  if (tabsOn.size === 1) catSel = [...tabsOn][0]; else if (!tabsOn.size || !tabsOn.has(catSel)) catSel = 'all';
+  renderCatalog();
+}
+function renderCatalog() {
+  const total = TABS.reduce((n, [k]) => n + tabCount(k), 0);
+  const chips = el('div', { className: 'cat-chips', role: 'tablist' });
+  [['all', 'ყველა', 'fa-table-cells-large', total], ...TABS.filter(([k]) => tabCount(k) > 0).map(([k, t, ic]) => [k, t, ic, tabCount(k)])].forEach(([k, t, ic, n]) => {
+    const b = el('button', { type: 'button', className: 'cat-chip' + (catSel === k ? ' on' : ''), onclick: () => { catSel = k; renderCatalog(); } });
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', catSel === k ? 'true' : 'false');
+    const i = el('i', { className: 'fa-solid ' + ic }); i.setAttribute('aria-hidden', 'true');
+    const tab = TABS.find(x => x[0] === k); if (tab && catSel !== k) i.style.color = tab[3];
+    b.append(i, t + ' ' + n); chips.append(b);
+  });
+  const items = catItems(catSel);
+  openSheet(el('h3', { textContent: 'კატალოგი' }), chips, ...(items.length ? items.map(x => x.card()) : [el('p', { textContent: 'ამ კატეგორიაში ჯერ არაფერია' })]));
 }
 
 if (DEMO) $('demoBanner').classList.remove('hidden');
