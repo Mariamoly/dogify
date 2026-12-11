@@ -2137,21 +2137,21 @@ async function loadPlaces() {
 }
 function drawTabs() {
   // ჩანართი ჩანს მხოლოდ მაშინ, როცა კატეგორიაში რამე არის (ან ჩართულია)
-  $('mapTabs').replaceChildren(...TABS.filter(([k]) => tabCount(k) > 0 || tabsOn.has(k)).map(([k, t, ic, c]) => {
+  $('mapTabs').replaceChildren(...listTab(), ...TABS.filter(([k]) => tabCount(k) > 0 || tabsOn.has(k)).map(([k, t, ic, c]) => {
     const on = tabsOn.has(k);
     const b = el('button', { type: 'button', className: 'map-tab' + (on ? ' on' : ''), onclick: () => toggleTab(k) });
     b.style.setProperty('--c', c); b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.title = t;
     const i = el('i', { className: 'fa-solid ' + ic }); i.setAttribute('aria-hidden', 'true'); b.append(i);
     if (k === 'lost') b.append(el('span', { className: 'tab-n', textContent: String(tabCount('lost')) }));
     return b;
-  }), ...listTab());
+  }));
 }
 function listTab() {
   const n = TABS.reduce((a, [k]) => a + tabCount(k), 0);
   if (!n) return [];
   const b = el('button', { type: 'button', className: 'map-tab list', onclick: openPlaceList });
-  b.setAttribute('aria-label', 'სია'); b.title = 'სია';
-  const i = el('i', { className: 'fa-solid fa-list' }); i.setAttribute('aria-hidden', 'true'); b.append(i);
+  b.setAttribute('aria-label', 'ყველა · კატალოგი'); b.title = 'ყველა · კატალოგი';
+  const i = el('i', { className: 'fa-solid fa-table-cells-large' }); i.setAttribute('aria-hidden', 'true'); b.append(i);
   return [b];
 }
 function drawPlaces() {
