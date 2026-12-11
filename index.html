@@ -500,6 +500,26 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 .svc-row i{width:18px;text-align:center;color:#0F172A;margin-top:3px}
 @media (min-width:500px){.map-tabs{right:calc(50% - 215px + 12px)}}
 @media (prefers-reduced-motion:reduce){.map-tab{transition:none}}
+/* ---- v6: ერთიანი სტილი: წითელი = დაკარგული, იისფერი = ადგილები, ლაიმი = ჩართულია ---- */
+.map-tabs{right:22px;top:180px;gap:9px}
+.map-tab{width:46px;height:46px;color:#8A5CF0}
+.map-tab[data-k="lost"]{color:#FF4D4D}
+.map-tab.on{background:#C8FF00;color:#0F172A;box-shadow:0 0 0 4px rgba(200,255,0,.45),0 4px 14px rgba(15,23,42,.25)}
+.map-tab.on[data-k="lost"]{background:#FF4D4D;color:#fff;box-shadow:0 0 0 4px rgba(255,77,77,.3),0 4px 14px rgba(15,23,42,.25)}
+.dock-btn.locate{position:absolute;right:7px;bottom:calc(100% + 10px);width:46px;height:46px;background:#fff;border:2px solid #fff;box-shadow:0 4px 14px rgba(15,23,42,.25)}
+.pin-wrap{position:relative;width:100%;height:100%}
+.pin-name,.dog-teardrop-pin .pin-name{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 8px;border-radius:10px;background:rgba(255,255,255,.94);color:#0F172A;font-size:.68rem;font-weight:800;line-height:1.3;box-shadow:0 2px 8px rgba(15,23,42,.22);pointer-events:none}
+.dog-teardrop-pin:hover .pin-name{transform:translateX(-50%)}
+.cat-dot{background:rgba(181,140,255,.2)!important;color:#8A5CF0}
+.cat-tile.lost{grid-column:1/-1;flex-direction:row;align-items:center;gap:14px;background:#FF4D4D;border-color:#FF4D4D;box-shadow:0 10px 24px -8px rgba(255,77,77,.55)}
+.cat-tile.lost .cat-dot{background:rgba(255,255,255,.22)!important;color:#fff;width:52px;height:52px;font-size:1.3rem}
+.cat-tile.lost b{color:#fff;font-size:1rem;flex:1}
+.cat-tile.lost small{align-self:center;background:#fff;color:#FF4D4D;font-size:.9rem;padding:4px 12px}
+.cat-tile small{align-self:flex-start}
+.svc-card .svc-pin{width:52px;height:52px;border-radius:18px;font-size:1.3rem;background:rgba(181,140,255,.2)!important;color:#8A5CF0;border:0;box-shadow:none}
+.svc-card .pet-marker{border-radius:18px}
+@media (min-width:500px){.map-tabs{right:calc(50% - 215px + 22px)}}
+
 </style>
 </head>
 <body class="guest">
@@ -868,8 +888,9 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
   </div>
 
   <nav class="bottom-nav" id="bottomNav" style="display:none">
-    <button class="nav-item active" data-tab="map"><i class="fa-solid fa-map-location-dot"></i><span>რუკა</span></button>
     <button class="nav-item user-only" data-tab="profile"><i class="fa-solid fa-user"></i><span>ჩემი პროფილი</span></button>
+    <button class="nav-item active" data-tab="map"><i class="fa-solid fa-map-location-dot"></i><span>რუკა</span></button>
+    <button class="nav-item user-only" id="navCat" type="button"><i class="fa-solid fa-table-cells-large"></i><span>კატალოგი</span></button>
   </nav>
   <div id="toast" role="status"></div>
 </div>
@@ -1269,7 +1290,7 @@ function showAuth(note) {   // სტუმარი გადადის შ�
 }
 $('authClose').onclick = () => show('map');
 $('guestLogin').onclick = () => showAuth();
-document.querySelectorAll('.nav-item').forEach(n => n.onclick = () => show(n.dataset.tab));
+document.querySelectorAll('.nav-item[data-tab]').forEach(n => n.onclick = () => show(n.dataset.tab));
 window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 
 /* ---------- რუკა ---------- */
@@ -1402,7 +1423,7 @@ function teardropEl(pet) {
   root.innerHTML = PIN_SVG;
   const av = el('div', { className: 'pin-avatar' }); setPhoto(av, pet);
   const paw = el('div', { className: 'pin-paw-badge' }); paw.innerHTML = '<i class="fa-solid fa-paw"></i>';
-  root.append(av, paw); nyDress(root, pet); return root;
+  root.append(av, paw, el('span', { className: 'pin-name', textContent: pet.name || '' })); nyDress(root, pet); return root;
 }
 function cardEl(pet) {
   const x = el('button', { className: 'btn-card-close-red', type: 'button', textContent: '✕' });
@@ -1575,7 +1596,7 @@ function openSheet(...nodes) {
   x.setAttribute('aria-label', 'დახურვა');
   s.replaceChildren(x, ...nodes); s.classList.remove('hidden');
 }
-function closeSheet() { $('sheet').classList.add('hidden'); $('sheet').replaceChildren(); }
+function closeSheet() { $('sheet').classList.add('hidden'); $('sheet').replaceChildren(); if (typeof navCatOn === 'function' && $('navCat')) navCatOn(false); }
 const closeBtn = () => document.createTextNode('');  // დახურვა ახლა ზედა კუთხეში × ღილაკითაა
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 function sosError(e) {
@@ -1597,7 +1618,7 @@ function drawSos() {
   sosList.forEach(a => {
     L.circle([a.lat, a.lng], { radius: a.radius_m, color: '#c92a2a', weight: 2, fillColor: '#c92a2a', fillOpacity: 0.12, interactive: false }).addTo(sosGroup);
     const pin = pinEl(a); pin.classList.add('sos');
-    L.marker([a.lat, a.lng], { icon: L.divIcon({ className: '', html: nyBell(pin), iconSize: [46, 46], iconAnchor: [23, 23] }), zIndexOffset: 900, title: a.name })
+    L.marker([a.lat, a.lng], { icon: L.divIcon({ className: '', html: lbl(nyBell(pin), a.name), iconSize: [46, 46], iconAnchor: [23, 23] }), zIndexOffset: 900, title: a.name })
       .on('click', () => openAlert(a)).addTo(sosGroup);
   });
 }
@@ -2049,6 +2070,7 @@ async function route() {
   try {
     user = await A.user();
     document.body.classList.toggle('guest', !user);
+    if (typeof drawTabs === 'function') drawTabs();
     clearInterval(pollTimer); mapStarted = false; seenSos = null; sosList = []; strayList = []; closeSheet();
     if (!user) {   // სტუმრის რეჟიმი: რუკა ავტორიზაციის გარეშე
       dog = null; walking = false; setWalkUI(false); $('password').value = ''; setCodeStep(false);
@@ -2128,16 +2150,20 @@ function maybeTour() {
 
 /* ---------- რუკის ჩანართები: დაკარგულები + სერვისები (მაღაზია, ვეტერინარი, გრუმინგი, სასტუმრო, კაფე) ---------- */
 const SVC = {
-  shop:     { t: 'მაღაზია',           i: 'fa-store',        c: '#12B886' },
-  vet:      { t: 'ვეტერინარი',        i: 'fa-stethoscope',  c: '#339AF0' },
-  grooming: { t: 'გრუმინგი',          i: 'fa-scissors',     c: '#F06595' },
-  hotel:    { t: 'ძაღლის სასტუმრო',   i: 'fa-bed',          c: '#FF922B' },
-  cafe:     { t: 'Pet friendly კაფე', i: 'fa-mug-hot',      c: '#A9744F' }
+  shop:     { t: 'მაღაზია',           i: 'fa-store',        c: '#9B6BFF' },
+  vet:      { t: 'ვეტერინარი',        i: 'fa-stethoscope',  c: '#9B6BFF' },
+  grooming: { t: 'გრუმინგი',          i: 'fa-scissors',     c: '#9B6BFF' },
+  hotel:    { t: 'ძაღლის სასტუმრო',   i: 'fa-bed',          c: '#9B6BFF' },
+  cafe:     { t: 'Pet friendly კაფე', i: 'fa-mug-hot',      c: '#9B6BFF' }
 };
 const TABS = [['lost', 'დაკარგული ძაღლები', 'fa-magnifying-glass-location', '#FF4D4D'], ...Object.entries(SVC).map(([k, v]) => [k, v.t, v.i, v.c])];
 let svcAll = [], svcGroup = null, lostGroup = null, svcAt = 0;
 const tabsOn = new Set();
 const svcOf = c => SVC[c] || null;
+function lbl(node, text) {   // სახელი პინის ქვემოთ
+  if (!text) return node;
+  const w = el('div', { className: 'pin-wrap' }, node); w.append(el('span', { className: 'pin-name', textContent: text })); return w;
+}
 function svcPin(c) { const d = svcOf(c); const n = el('div', { className: 'svc-pin' }); n.style.background = d.c; const i = el('i', { className: 'fa-solid ' + d.i }); i.setAttribute('aria-hidden', 'true'); n.append(i); return n; }
 const placesShown = () => svcAll.filter(p => tabsOn.has(p.category));
 const lostShown = () => tabsOn.has('lost') ? allItems() : [];
@@ -2154,13 +2180,14 @@ function drawTabs() {
   $('mapTabs').replaceChildren(...listTab(), ...TABS.filter(([k]) => tabCount(k) > 0 || tabsOn.has(k)).map(([k, t, ic, c]) => {
     const on = tabsOn.has(k);
     const b = el('button', { type: 'button', className: 'map-tab' + (on ? ' on' : ''), onclick: () => toggleTab(k) });
-    b.style.setProperty('--c', c); b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.title = t;
+    b.dataset.k = k; b.style.setProperty('--c', c); b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.title = t;
     const i = el('i', { className: 'fa-solid ' + ic }); i.setAttribute('aria-hidden', 'true'); b.append(i);
     if (k === 'lost') b.append(el('span', { className: 'tab-n', textContent: String(tabCount('lost')) }));
     return b;
   }));
 }
 function listTab() {
+  if (!document.body.classList.contains('guest')) return [];   // ქვედა მენიუში უკვე არის „კატალოგი“
   const n = TABS.reduce((a, [k]) => a + tabCount(k), 0);
   if (!n) return [];
   const b = el('button', { type: 'button', className: 'map-tab list', onclick: openPlaceList });
@@ -2173,7 +2200,7 @@ function drawPlaces() {
   if (!tabsOn.size) return;
   svcGroup = L.layerGroup().addTo(map);
   placesShown().forEach(p => {
-    L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', html: svcPin(p.category), iconSize: [40, 40], iconAnchor: [20, 20] }), zIndexOffset: 700, title: p.name })
+    L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', html: lbl(svcPin(p.category), p.name), iconSize: [40, 40], iconAnchor: [20, 20] }), zIndexOffset: 700, title: p.name })
       .on('click', () => openPlace(p)).addTo(svcGroup);
   });
 }
@@ -2183,7 +2210,7 @@ function drawLost() {
   lostGroup = L.layerGroup().addTo(map);
   lostShown().forEach(t => {
     const pin = pinEl(t.a); pin.classList.add(t.kind === 'sos' ? 'sos' : 'stray');
-    L.marker([t.a.lat, t.a.lng], { icon: L.divIcon({ className: '', html: pin, iconSize: [46, 46], iconAnchor: [23, 23] }), zIndexOffset: 800, title: t.kind === 'sos' ? t.a.name : 'ნანახი დაკარგული ძაღლი' })
+    L.marker([t.a.lat, t.a.lng], { icon: L.divIcon({ className: '', html: lbl(pin, t.kind === 'sos' ? t.a.name : ''), iconSize: [46, 46], iconAnchor: [23, 23] }), zIndexOffset: 800, title: t.kind === 'sos' ? t.a.name : 'ნანახი დაკარგული ძაღლი' })
       .on('click', () => openItem(t)).addTo(lostGroup);
   });
 }
@@ -2224,11 +2251,17 @@ function catItems(sel) {
   ].sort((x, y) => x.d - y.d);
 }
 function openPlaceList() { catSel = null; renderCatalog(); }   // ⊞ ყველა: ჯერ მხოლოდ კატეგორიები
+function navCatOn(on) {   // ქვედა მენიუში „კატალოგი“ ჩანს აქტიურად, სანამ ის ღიაა
+  const m = document.querySelector('.nav-item[data-tab="map"]');
+  $('navCat').classList.toggle('active', on);
+  if ($('screen-map').classList.contains('active')) m.classList.toggle('active', !on);
+}
+$('navCat').onclick = () => { show('map'); openPlaceList(); navCatOn(true); };
 function renderCatalog() {
   if (catSel === null) {
     const tiles = TABS.filter(([k]) => tabCount(k) > 0).map(([k, t, ic, c]) => {
-      const b = el('button', { type: 'button', className: 'cat-tile', onclick: () => { catSel = k; renderCatalog(); } });
-      const dot = el('span', { className: 'cat-dot' }); dot.style.background = c;
+      const b = el('button', { type: 'button', className: 'cat-tile' + (k === 'lost' ? ' lost' : ''), onclick: () => { catSel = k; renderCatalog(); } });
+      const dot = el('span', { className: 'cat-dot' });
       const i = el('i', { className: 'fa-solid ' + ic }); i.setAttribute('aria-hidden', 'true'); dot.append(i);
       b.append(dot, el('b', { textContent: t }), el('small', { textContent: String(tabCount(k)) }));
       return b;
