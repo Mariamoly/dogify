@@ -466,9 +466,13 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){.tour-spot{transition:none}}
 
 /* ---- სერვისები (მაღაზია, ვეტი, გრუმინგი, სასტუმრო, კაფე) ---- */
-.svc-btn{position:absolute;right:16px;bottom:92px;z-index:1100;width:48px;height:48px;border-radius:50%;border:2px solid #fff;background:#fff;color:#0F172A;font-size:1.1rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(15,23,42,.25);position:absolute}
+.map-side{position:absolute;right:16px;bottom:92px;z-index:1100;display:flex;flex-direction:column-reverse;gap:12px}
+.svc-btn{position:relative;flex:none;width:48px;height:48px;border-radius:50%;border:2px solid #fff;background:#fff;color:#0F172A;font-size:1.1rem;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(15,23,42,.25)}
+.svc-btn.lost{color:#FF4D4D}
+.svc-btn.lost.active{background:#FF4D4D;color:#fff;box-shadow:0 0 0 4px rgba(255,77,77,.3),0 4px 14px rgba(255,77,77,.45)}
+.svc-badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#0F172A;color:#fff;font-size:.72rem;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-family:inherit}
 .svc-btn.active{background:#C8FF00;box-shadow:0 0 0 4px rgba(200,255,0,.35),0 4px 14px rgba(15,23,42,.25)}
-.svc-btn.hidden,.svc-chips.hidden,.svc-list.hidden{display:none}
+.svc-btn.hidden,.map-side:empty,.svc-chips.hidden,.svc-list.hidden{display:none}
 .svc-chips{position:absolute;top:64px;left:0;right:0;z-index:1100;display:flex;gap:8px;padding:0 12px;overflow-x:auto;scrollbar-width:none}
 .svc-chips::-webkit-scrollbar{display:none}
 .svc-chip{flex:none;display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:18px;border:2px solid #fff;background:#fff;color:#0F172A;font-size:.82rem;font-weight:600;box-shadow:0 3px 10px rgba(15,23,42,.18)}
@@ -485,9 +489,10 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 .svc-act a.alt{background:#f1f3f5}
 .svc-row{display:flex;gap:10px;font-size:.88rem;color:#495057;align-items:flex-start}
 .svc-row i{width:18px;text-align:center;color:#0F172A;margin-top:3px}
-@media (min-width:500px){.svc-btn{right:calc(50% - 215px + 16px);bottom:160px}.svc-list{bottom:160px}.svc-chips{left:calc(50% - 215px);right:calc(50% - 215px)}}
-body.guest .svc-btn,body.guest .svc-list{bottom:92px}
-@media (prefers-reduced-motion:reduce){.svc-btn{transition:none}}
+@media (min-width:500px){.map-side{right:calc(50% - 215px + 16px);bottom:160px}.svc-list{bottom:160px}.svc-chips{left:calc(50% - 215px);right:calc(50% - 215px)}}
+body.guest .map-side,body.guest .svc-list{bottom:92px}
+.svc-pin.lostp{background:#FF4D4D}.svc-pin.seenp{background:#F59F00}
+.svc-card .pet-marker{flex:none;width:44px;height:44px;position:relative;transform:none}
 </style>
 </head>
 <body class="guest">
@@ -580,7 +585,10 @@ body.guest .svc-btn,body.guest .svc-list{bottom:92px}
       <button id="sosBanner" class="sos-banner hidden"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span id="sosBannerText"></span></button>
       <canvas id="nySnow" class="ny-snow" aria-hidden="true"></canvas>
       <button id="gwChip" class="gw-chip user-only hidden" type="button" aria-label="ჩემი ბილეთები"><i class="fa-solid fa-ticket" aria-hidden="true"></i><span id="gwChipN">0</span></button>
-      <button id="svcBtn" class="svc-btn hidden" type="button" aria-label="სერვისები" aria-pressed="false"><i class="fa-solid fa-store" aria-hidden="true"></i></button>
+      <div class="map-side">
+        <button id="lostBtn" class="svc-btn lost hidden" type="button" aria-label="დაკარგული ძაღლები" aria-pressed="false"><i class="fa-solid fa-magnifying-glass-location" aria-hidden="true"></i><span id="lostN" class="svc-badge">0</span></button>
+        <button id="svcBtn" class="svc-btn hidden" type="button" aria-label="სერვისები" aria-pressed="false"><i class="fa-solid fa-store" aria-hidden="true"></i></button>
+      </div>
       <div id="svcChips" class="svc-chips hidden" role="tablist" aria-label="სერვისის ტიპი"></div>
       <button id="svcList" class="svc-list hidden" type="button"><i class="fa-solid fa-list" aria-hidden="true"></i><span id="svcListN"></span></button>
       <div id="sheet" class="sheet hidden" role="dialog" aria-label="SOS"></div>
@@ -1741,7 +1749,7 @@ async function loadSos() {
   if (user) { try { sosList = await A.activeSos(at.lat, at.lng); } catch (e) { console.warn('sos:', e); } } else sosList = [];
   let loaded = true;
   try { strayList = await A.activeStrays(at.lat, at.lng); } catch (e) { console.warn('stray:', e); strayList = []; loaded = false; }
-  drawSos(); drawStrays(); updateBanner(); notifyNew(); drawSightings(); loadDrops();
+  drawSos(); drawStrays(); updateBanner(); notifyNew(); drawSightings(); loadDrops(); updateLostBtn();
   if (pendingStray && loaded) {   // გაზიარებული ბმულით მოსული განცხადების გახსნა
     const x = strayList.find(v => v.id === pendingStray); pendingStray = null;
     history.replaceState(null, '', location.pathname);
@@ -2143,25 +2151,50 @@ function drawPlaces() {
     L.marker([p.lat, p.lng], { icon: L.divIcon({ className: '', html: svcPin(p.category), iconSize: [40, 40], iconAnchor: [20, 20] }), zIndexOffset: 700, title: p.name })
       .on('click', () => openPlace(p)).addTo(svcGroup);
   });
-  $('svcListN').textContent = 'სია (' + svcShown().length + ')';
+  if (svcOn) $('svcListN').textContent = 'სია (' + svcShown().length + ')';
 }
+let mode = null, lostCat = 'all', lostGroup = null;
+const LOSTC = [['all', 'ყველა'], ['sos', 'დაკარგული'], ['stray', 'ნანახი']];
+function lostShown() { return allItems().filter(t => lostCat === 'all' || lostCat === t.kind); }
 function drawChips() {
-  const cats = [['all', 'ყველა', null], ...Object.entries(SVC).map(([k, v]) => [k, v.t, v.i])];
+  const cats = mode === 'lost' ? LOSTC.map(([k, t]) => [k, t, null]) : [['all', 'ყველა', null], ...Object.entries(SVC).map(([k, v]) => [k, v.t, v.i])];
+  const cur = mode === 'lost' ? lostCat : svcCat;
   $('svcChips').replaceChildren(...cats.map(([k, t, ic]) => {
-    const b = el('button', { type: 'button', className: 'svc-chip' + (svcCat === k ? ' on' : ''), onclick: () => { svcCat = k; drawChips(); drawPlaces(); } });
-    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', svcCat === k ? 'true' : 'false');
+    const b = el('button', { type: 'button', className: 'svc-chip' + (cur === k ? ' on' : ''), onclick: () => { if (mode === 'lost') lostCat = k; else svcCat = k; drawChips(); drawMode(); } });
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', cur === k ? 'true' : 'false');
     if (ic) { const i = el('i', { className: 'fa-solid ' + ic }); i.setAttribute('aria-hidden', 'true'); b.append(i); }
     b.append(t); return b;
   }));
 }
-function setSvc(on) {
-  svcOn = on; closeSheet();
-  if (on) { if (layer) map.removeLayer(layer); } else if (layer && !map.hasLayer(layer)) layer.addTo(map);
-  $('svcBtn').classList.toggle('active', on); $('svcBtn').setAttribute('aria-pressed', on ? 'true' : 'false');
-  $('svcChips').classList.toggle('hidden', !on); $('svcList').classList.toggle('hidden', !on);
-  if (on) { drawChips(); }
-  drawPlaces();
+function drawLost() {
+  if (lostGroup) { map.removeLayer(lostGroup); lostGroup = null; }
+  if (mode !== 'lost') return;
+  lostGroup = L.layerGroup().addTo(map);
+  lostShown().forEach(t => {
+    const pin = pinEl(t.a); pin.classList.add(t.kind === 'sos' ? 'sos' : 'stray');
+    L.marker([t.a.lat, t.a.lng], { icon: L.divIcon({ className: '', html: pin, iconSize: [46, 46], iconAnchor: [23, 23] }), zIndexOffset: 800, title: t.kind === 'sos' ? t.a.name : 'ნანახი დაკარგული ძაღლი' })
+      .on('click', () => openItem(t)).addTo(lostGroup);
+  });
+  $('svcListN').textContent = 'სია (' + lostShown().length + ')';
 }
+function drawMode() { drawPlaces(); drawLost(); }
+function updateLostBtn() {
+  const n = allItems().length;
+  $('lostN').textContent = String(n);
+  $('lostBtn').classList.toggle('hidden', !n && mode !== 'lost');
+  if (mode === 'lost') drawLost();
+}
+function setMode(m) {
+  if (m === mode) m = null;
+  mode = m; svcOn = m === 'svc'; closeSheet();
+  if (m) { if (layer && map.hasLayer(layer)) map.removeLayer(layer); } else if (layer && !map.hasLayer(layer)) layer.addTo(map);
+  $('svcBtn').classList.toggle('active', m === 'svc'); $('svcBtn').setAttribute('aria-pressed', m === 'svc' ? 'true' : 'false');
+  $('lostBtn').classList.toggle('active', m === 'lost'); $('lostBtn').setAttribute('aria-pressed', m === 'lost' ? 'true' : 'false');
+  $('svcChips').classList.toggle('hidden', !m); $('svcList').classList.toggle('hidden', !m);
+  if (m) drawChips();
+  drawMode();
+}
+const setSvc = on => setMode(on ? 'svc' : null);
 function openPlace(p) {
   const d = svcOf(p.category), rows = [];
   const row = (ic, kid) => { const i = el('i', { className: 'fa-solid ' + ic }); i.setAttribute('aria-hidden', 'true'); return el('div', { className: 'svc-row' }, i, kid); };
@@ -2174,7 +2207,19 @@ function openPlace(p) {
   acts.append(el('a', { href: 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(p.lat + ',' + p.lng), target: '_blank', rel: 'noopener noreferrer', textContent: 'მარშრუტი' }));
   openSheet(head, ...rows, acts);
 }
+function openLostList() {
+  const items = lostShown().map(t => ({ t, d: svcDist(t.a) })).sort((x, y) => x.d - y.d);
+  const cards = items.map(({ t, d }) => {
+    const a = t.a, sos = t.kind === 'sos';
+    const pin = pinEl(a); pin.classList.add(sos ? 'sos' : 'stray');
+    return el('button', { type: 'button', className: 'svc-card', onclick: () => { map.setView([a.lat, a.lng], 16); openItem(t); } },
+      pin, el('div', {}, el('b', { textContent: sos ? a.name + ' დაიკარგა' : 'ნანახია დაკარგული ძაღლი' }), el('small', { textContent: (sos && a.breed ? a.breed + ' · ' : '') + ago(a.created_at) })),
+      el('span', { className: 'svc-d', textContent: fmtDist(d) }));
+  });
+  openSheet(el('h3', { textContent: 'დაკარგული ძაღლები · ' + items.length }), ...(cards.length ? cards : [el('p', { textContent: 'ამ დროისთვის აქტიური განცხადება არ არის' })]));
+}
 function openPlaceList() {
+  if (mode === 'lost') { openLostList(); return; }
   const items = svcShown().map(p => ({ p, d: svcDist(p) })).sort((a, b) => a.d - b.d);
   const cards = items.map(({ p, d }) => {
     const b = el('button', { type: 'button', className: 'svc-card', onclick: () => { map.setView([p.lat, p.lng], 17); openPlace(p); } },
@@ -2184,7 +2229,8 @@ function openPlaceList() {
   });
   openSheet(el('h3', { textContent: 'სერვისები · ' + items.length }), ...(cards.length ? cards : [el('p', { textContent: 'ამ კატეგორიაში ადგილები ჯერ არ არის' })]));
 }
-$('svcBtn').addEventListener('click', () => setSvc(!svcOn));
+$('svcBtn').addEventListener('click', () => setMode('svc'));
+$('lostBtn').addEventListener('click', () => setMode('lost'));
 $('svcList').addEventListener('click', openPlaceList);
 
 if (DEMO) $('demoBanner').classList.remove('hidden');
