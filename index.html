@@ -2135,7 +2135,6 @@ async function loadPlaces() {
   $('svcBtn').classList.toggle('hidden', !svcAll.length && !svcOn);   // მონაცემის გარეშე ღილაკი არ ჩანს
 }
 function svcDist(p) { return distM(me || FALLBACK, { lat: p.lat, lng: p.lng }); }
-function fmtDist(m) { return m < 1000 ? Math.round(m / 10) * 10 + ' მ' : (m / 1000).toFixed(1) + ' კმ'; }
 function drawPlaces() {
   if (svcGroup) { map.removeLayer(svcGroup); svcGroup = null; }
   if (!svcOn) return;
