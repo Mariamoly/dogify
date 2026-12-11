@@ -471,8 +471,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 .map-tab{position:relative;width:48px;height:48px;border:2px solid #fff;border-radius:50%;background:#fff;color:var(--c);font-size:1.1rem;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 4px 14px rgba(15,23,42,.25);transition:background .15s,color .15s}
 .map-tab.on{background:var(--c);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent),0 4px 14px rgba(15,23,42,.3)}
 .map-tab .tab-n{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#0F172A;color:#fff;font-size:.68rem;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-family:inherit}
-.svc-list{position:absolute;left:50%;transform:translateX(-50%);bottom:92px;z-index:1100;display:flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:22px;border:0;background:#0F172A;color:#fff;font-weight:700;font-size:.9rem;box-shadow:0 6px 18px rgba(15,23,42,.35)}
-.svc-list.hidden{display:none}
+.map-tab.list{background:#0F172A;border-color:#fff;color:#C8FF00}
 .svc-pin{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.05rem;border:3px solid #fff;box-shadow:0 4px 12px rgba(15,23,42,.35)}
 .svc-card{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:0;border-radius:16px;background:#f8f9fa;text-align:left}
 .svc-card .svc-pin{flex:none;width:44px;height:44px}
@@ -485,8 +484,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 .svc-act a.alt{background:#f1f3f5}
 .svc-row{display:flex;gap:10px;font-size:.88rem;color:#495057;align-items:flex-start}
 .svc-row i{width:18px;text-align:center;color:#0F172A;margin-top:3px}
-@media (min-width:500px){.map-tabs{right:calc(50% - 215px + 12px)}.svc-list{bottom:160px}}
-body.guest .svc-list{bottom:92px}
+@media (min-width:500px){.map-tabs{right:calc(50% - 215px + 12px)}}
 @media (prefers-reduced-motion:reduce){.map-tab{transition:none}}
 </style>
 </head>
@@ -581,7 +579,6 @@ body.guest .svc-list{bottom:92px}
       <canvas id="nySnow" class="ny-snow" aria-hidden="true"></canvas>
       <button id="gwChip" class="gw-chip user-only hidden" type="button" aria-label="ჩემი ბილეთები"><i class="fa-solid fa-ticket" aria-hidden="true"></i><span id="gwChipN">0</span></button>
       <div id="mapTabs" class="map-tabs" role="group" aria-label="რუკის ფილტრები"></div>
-      <button id="svcList" class="svc-list hidden" type="button"><i class="fa-solid fa-list" aria-hidden="true"></i><span id="svcListN"></span></button>
       <div id="sheet" class="sheet hidden" role="dialog" aria-label="SOS"></div>
       <div id="mapDock" class="map-dock">
         <button id="guestLogin" class="btn-login guest-only" type="button">შესვლა</button>
@@ -2147,7 +2144,15 @@ function drawTabs() {
     const i = el('i', { className: 'fa-solid ' + ic }); i.setAttribute('aria-hidden', 'true'); b.append(i);
     if (k === 'lost') b.append(el('span', { className: 'tab-n', textContent: String(tabCount('lost')) }));
     return b;
-  }));
+  }), ...listTab());
+}
+function listTab() {
+  const n = TABS.reduce((a, [k]) => a + tabCount(k), 0);
+  if (!n) return [];
+  const b = el('button', { type: 'button', className: 'map-tab list', onclick: openPlaceList });
+  b.setAttribute('aria-label', 'სია'); b.title = 'სია';
+  const i = el('i', { className: 'fa-solid fa-list' }); i.setAttribute('aria-hidden', 'true'); b.append(i);
+  return [b];
 }
 function drawPlaces() {
   if (svcGroup) { map.removeLayer(svcGroup); svcGroup = null; }
@@ -2171,8 +2176,6 @@ function drawLost() {
 function applyTabs() {
   const any = tabsOn.size > 0;
   if (map && layer) { if (any) { if (map.hasLayer(layer)) map.removeLayer(layer); } else if (!map.hasLayer(layer)) layer.addTo(map); }
-  $('svcList').classList.toggle('hidden', !any);
-  $('svcListN').textContent = 'სია (' + (placesShown().length + lostShown().length) + ')';
   drawTabs(); drawPlaces(); drawLost();
 }
 function toggleTab(k) { if (tabsOn.has(k)) tabsOn.delete(k); else tabsOn.add(k); closeSheet(); applyTabs(); }
@@ -2191,11 +2194,11 @@ function openPlace(p) {
 }
 function openPlaceList() {
   const items = [
-    ...placesShown().map(p => ({ d: svcDist(p), card: () => {
+    ...(tabsOn.size ? placesShown() : svcAll).map(p => ({ d: svcDist(p), card: () => {
       return el('button', { type: 'button', className: 'svc-card', onclick: () => { map.setView([p.lat, p.lng], 17); openPlace(p); } },
         svcPin(p.category), el('div', {}, el('b', { textContent: p.name }), el('small', { textContent: svcOf(p.category).t + (p.address ? ' · ' + p.address : '') })),
         el('span', { className: 'svc-d', textContent: fmtDist(svcDist(p)) })); } })),
-    ...lostShown().map(t => ({ d: svcDist(t.a), card: () => {
+    ...(tabsOn.size ? lostShown() : allItems()).map(t => ({ d: svcDist(t.a), card: () => {
       const a = t.a, sos = t.kind === 'sos', pin = pinEl(a); pin.classList.add(sos ? 'sos' : 'stray');
       return el('button', { type: 'button', className: 'svc-card', onclick: () => { map.setView([a.lat, a.lng], 16); openItem(t); } },
         pin, el('div', {}, el('b', { textContent: sos ? a.name + ' დაიკარგა' : 'ნანახია დაკარგული ძაღლი' }), el('small', { textContent: (sos && a.breed ? a.breed + ' · ' : '') + ago(a.created_at) })),
@@ -2203,7 +2206,6 @@ function openPlaceList() {
   ].sort((x, y) => x.d - y.d);
   openSheet(el('h3', { textContent: 'სია · ' + items.length }), ...(items.length ? items.map(x => x.card()) : [el('p', { textContent: 'ჯერ არაფერია' })]));
 }
-$('svcList').addEventListener('click', openPlaceList);
 
 if (DEMO) $('demoBanner').classList.remove('hidden');
 A.onAuth(route);
