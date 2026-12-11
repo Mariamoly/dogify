@@ -466,11 +466,11 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 @media (prefers-reduced-motion:reduce){.tour-spot{transition:none}}
 
 /* ---- რუკის ფერადი ჩანართები: დაკარგულები და სერვისები ---- */
-.map-tabs{position:absolute;right:0;top:190px;z-index:1100;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.map-tabs{position:absolute;right:12px;top:190px;z-index:1100;display:flex;flex-direction:column;gap:10px;align-items:center}
 .map-tabs:empty{display:none}
-.map-tab{position:relative;width:56px;height:46px;border:0;border-radius:23px 0 0 23px;background:#fff;color:var(--c);font-size:1.15rem;display:flex;align-items:center;justify-content:center;padding-right:4px;box-shadow:-2px 3px 12px rgba(15,23,42,.22);transition:background .15s,color .15s}
-.map-tab.on{background:var(--c);color:#fff;box-shadow:-2px 3px 14px rgba(15,23,42,.3)}
-.map-tab .tab-n{position:absolute;top:-5px;left:-3px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#0F172A;color:#fff;font-size:.68rem;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-family:inherit}
+.map-tab{position:relative;width:48px;height:48px;border:2px solid #fff;border-radius:50%;background:#fff;color:var(--c);font-size:1.1rem;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 4px 14px rgba(15,23,42,.25);transition:background .15s,color .15s}
+.map-tab.on{background:var(--c);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent),0 4px 14px rgba(15,23,42,.3)}
+.map-tab .tab-n{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#0F172A;color:#fff;font-size:.68rem;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-family:inherit}
 .svc-list{position:absolute;left:50%;transform:translateX(-50%);bottom:92px;z-index:1100;display:flex;align-items:center;gap:8px;height:44px;padding:0 20px;border-radius:22px;border:0;background:#0F172A;color:#fff;font-weight:700;font-size:.9rem;box-shadow:0 6px 18px rgba(15,23,42,.35)}
 .svc-list.hidden{display:none}
 .svc-pin{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.05rem;border:3px solid #fff;box-shadow:0 4px 12px rgba(15,23,42,.35)}
@@ -485,7 +485,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 .svc-act a.alt{background:#f1f3f5}
 .svc-row{display:flex;gap:10px;font-size:.88rem;color:#495057;align-items:flex-start}
 .svc-row i{width:18px;text-align:center;color:#0F172A;margin-top:3px}
-@media (min-width:500px){.map-tabs{right:calc(50% - 215px)}.svc-list{bottom:160px}}
+@media (min-width:500px){.map-tabs{right:calc(50% - 215px + 12px)}.svc-list{bottom:160px}}
 body.guest .svc-list{bottom:92px}
 @media (prefers-reduced-motion:reduce){.map-tab{transition:none}}
 </style>
