@@ -1489,14 +1489,16 @@ async function loadNearby() {
   catch (e) { console.warn('nearby:', e); }
 }
 
-function getPos() {
+// fast=true: სწრაფი, მინიმუმ ბოლო ~1 წუთის ქსელური/ქეშირებული ლოკაცია; ზუსტი GPS-ფიქსი ლოდინს მოითხოვს
+function getPos(fast) {
   return new Promise(res => {
     if (!navigator.geolocation) return res(null);
     navigator.geolocation.getCurrentPosition(
       p => res({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }),
-      () => res(null), { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+      () => res(null), fast ? { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 } : { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   });
 }
+let startTok = 0;
 async function startMap() {
   if (mapStarted) return; mapStarted = true;
   if (!map) {
@@ -1515,10 +1517,15 @@ async function startMap() {
   setTimeout(() => map.invalidateSize(), 50);
   // ლოკაციას აქ არ ვითხოვთ, ბრაუზერის ფანჯარა გამოჩნდება მხოლოდ პინის დასმისას.
   // თუ უკვე დაშვებულია, რუკა თქვენს ადგილზე გაიხსნება.
-  const p = (await locPermState()) === 'granted' ? await getPos() : null;
-  me = p || FALLBACK; map.setView([me.lat, me.lng], p ? 16 : 13);
-  if (p && p.acc > 150) toast('GPS სიზუსტე დაბალია (~' + Math.round(p.acc) + ' მ). გადით ღია ცის ქვეშ');
-  drawMe(); await loadNearby(); await loadSos(); loadPlaces();
+  // რუკა და მონაცემები მაშინვე იტვირთება თბილისის ცენტრზე; ლოკაცია პარალელურად მოდის და მერე გადავდივართ თქვენს ადგილზე
+  const tok = ++startTok;
+  me = FALLBACK; map.setView([me.lat, me.lng], 13, { animate: false }); drawMe();
+  const locP = (await locPermState()) === 'granted' ? getPos(true) : Promise.resolve(null);
+  locP.then(p => {
+    if (!p || tok !== startTok || walking) return;
+    me = p; map.invalidateSize(); map.setView([me.lat, me.lng], 16, { animate: false }); drawMe(); loadNearby(); loadSos(); svcAt = 0; loadPlaces();
+  });
+  await Promise.all([loadNearby(), loadSos(), loadPlaces()]);
   // ბევრი ერთდროული მომხმარებლისთვის: ~20 წმ (ოდნავ განსხვავებული თითოეულ მომხმარებელზე), ფონურ ჩანართში არ მუშაობს
   clearInterval(pollTimer); pollTimer = setInterval(() => { if (!document.hidden) { loadNearby(); loadSos(); } }, 20000 + Math.floor(Math.random() * 5000));
 }
@@ -1541,7 +1548,9 @@ async function sendPos(p) {
 async function startWalking() {
   if (!navigator.geolocation) { toast('ბრაუზერს GPS არ აქვს'); return; }
   walking = true; lastSent = { at: 0, pos: null }; setWalkUI(true);
-  const p0 = await getPos();   // ახალი ლოკაცია, რომ თბილისის ცენტრი არ გამოქვეყნდეს
+  toast('ვეძებ ლოკაციას...');
+  let p0 = await getPos(true);   // სწრაფი ლოკაცია; თუ ცუდია (>300 მ) ან არ არის, ზუსტ GPS-ს ველოდებით, რომ თბილისის ცენტრი არ გამოქვეყნდეს
+  if (!p0 || p0.acc > 300) p0 = await getPos();
   if (!p0) {
     walking = false; setWalkUI(false);
     return (await locPermState()) === 'denied' ? openLocHelp() : toast('ლოკაცია ვერ მივიღე. ჩართეთ GPS ტელეფონზე');
