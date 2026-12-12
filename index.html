@@ -1109,7 +1109,7 @@ const A = DEMO ? demo : real;
 
 /* ---------- მდგომარეობა ---------- */
 let user = null, dog = null, me = null, walking = false;
-let map = null, layer = null, pollTimer = null, watchId = null, wakeLock = null;
+let map = null, layer = null, meLayer = null, pollTimer = null, watchId = null, wakeLock = null;
 let lastSent = { at: 0, pos: null }, pendingBlob = null, mapStarted = false;
 document.addEventListener('visibilitychange', () => { if (!document.hidden && mapStarted && map) { loadNearby(); loadSos(); } });
 
@@ -1463,14 +1463,14 @@ function togglePet(key) {   // ხელახალი დაჭერა ა�
 function collapsePets() { if (expandedPet) { const k = expandedPet; expandedPet = null; setPetExpanded(k, false); } }
 
 function drawMe() {
-  if (!layer || !me) return;
-  if (drawMe.m) layer.removeLayer(drawMe.m);
-  if (drawMe.c) layer.removeLayer(drawMe.c);
+  if (!meLayer || !me) return;
+  if (drawMe.m) meLayer.removeLayer(drawMe.m);
+  if (drawMe.c) meLayer.removeLayer(drawMe.c);
   drawMe.m = drawMe.c = null; delete petMarkers.me;
   if (!walking) { if (expandedPet === 'me') expandedPet = null; return; }  // სეირნობის გარეშე ჩემი ძაღლი რუკაზე არ ჩანს
   if (me.acc && me.acc < 2000)
-    drawMe.c = L.circle([me.lat, me.lng], { radius: me.acc, weight: 1, color: '#0F172A', fillColor: '#C8FF00', fillOpacity: 0.18, interactive: false }).addTo(layer);
-  drawMe.m = addPetMarker(layer, 'me', dog, me.lat, me.lng, 1000);
+    drawMe.c = L.circle([me.lat, me.lng], { radius: me.acc, weight: 1, color: '#0F172A', fillColor: '#C8FF00', fillOpacity: 0.18, interactive: false }).addTo(meLayer);
+  drawMe.m = addPetMarker(meLayer, 'me', dog, me.lat, me.lng, 1000);
 }
 
 let nearbyGroup = null;
@@ -1510,6 +1510,7 @@ async function startMap() {
     let tileErrors = 0;
     base.on('tileerror', () => { if (!useCarto && ++tileErrors === 4) { useCarto = true; base.setUrl(CARTO); } });
     layer = L.layerGroup().addTo(map);
+    meLayer = L.layerGroup().addTo(map);   // ჩემი ცუგო ფილტრის დროსაც რუკაზე რჩება
     map.on('click', collapsePets);
   }
   setTimeout(() => map.invalidateSize(), 50);
