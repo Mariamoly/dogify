@@ -426,8 +426,6 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 .drop-pin.gift{background:#B58CFF;color:#fff}
 @keyframes dropPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 @media (prefers-reduced-motion:reduce){.drop-pin{animation:none}}
-.gw-chip{position:absolute;top:128px;right:12px;z-index:1100;display:flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:20px;border:2px solid #fff;background:#C8FF00;color:#0F172A;font-weight:800;font-size:.9rem;box-shadow:0 4px 14px rgba(15,23,42,.25)}
-.gw-chip.hidden{display:none}
 .gw-nums{display:flex;flex-wrap:wrap;gap:6px}
 .gw-nums span{background:#C8FF00;color:#0F172A;font-weight:700;font-size:.8rem;border-radius:10px;padding:4px 10px}
 .gw-nums span.win{background:#B58CFF;color:#fff}
@@ -470,6 +468,15 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 .map-tabs:empty{display:none}
 .map-tab{position:relative;width:48px;height:48px;border:2px solid #fff;border-radius:50%;background:#fff;color:var(--c);font-size:1.1rem;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 4px 14px rgba(15,23,42,.25);transition:background .15s,color .15s}
 .map-tab.on{background:var(--c);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 30%,transparent),0 4px 14px rgba(15,23,42,.3)}
+.map-tab.santa{width:52px;height:52px;border:3px solid #FF4D4D;box-shadow:0 0 0 4px rgba(255,77,77,.25),0 6px 16px rgba(15,23,42,.3)}
+.map-tab.santa .tab-n{background:#C8FF00;color:#0F172A;border:2px solid #fff}
+.gw-cd{display:flex;gap:6px;margin-top:10px}.gw-cd>div{flex:1;background:linear-gradient(160deg,#C9A8FF,#B58CFF);color:#fff;border-radius:16px;padding:9px 0;text-align:center;box-shadow:0 6px 16px -6px rgba(181,140,255,.8)}
+.gw-cd b{display:block;font-size:1.25rem;text-shadow:0 1px 6px rgba(80,40,160,.35)}.gw-cd small{font-size:.65rem;color:#F3EBFF}
+.gw-cd.soon{margin-top:10px;background:linear-gradient(160deg,#C9A8FF,#B58CFF);color:#fff;border-radius:16px;padding:14px 0;text-align:center;font-weight:800;font-size:1.05rem;display:block;box-shadow:0 6px 16px -6px rgba(181,140,255,.8)}
+.gw-row{display:flex;gap:11px;align-items:center;background:#f6f7f9;border:0;border-radius:16px;padding:10px 12px;text-align:left;width:100%;font:inherit}
+.gw-row b{display:block;font-size:.85rem;color:#0F172A}.gw-row small{display:block;font-size:.76rem;color:#6c757d;line-height:1.35}
+.gw-ic{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;font-size:.9rem}
+.gw-ic.l{background:#C8FF00;color:#0F172A}.gw-ic.p{background:rgba(181,140,255,.25);color:#8A5CF0}.gw-ic.r{background:rgba(255,77,77,.15);color:#FF4D4D}
 .map-tab .tab-n{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#0F172A;color:#fff;font-size:.68rem;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid #fff;font-family:inherit}
 .map-tab.list{background:#0F172A;border-color:#fff;color:#C8FF00}
 .svc-pin{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.05rem;border:3px solid #fff;box-shadow:0 4px 12px rgba(15,23,42,.35)}
@@ -609,7 +616,6 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
       <div id="map"></div>
       <button id="sosBanner" class="sos-banner hidden"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span id="sosBannerText"></span></button>
       <canvas id="nySnow" class="ny-snow" aria-hidden="true"></canvas>
-      <button id="gwChip" class="gw-chip user-only hidden" type="button" aria-label="ჩემი ბილეთები"><i class="fa-solid fa-ticket" aria-hidden="true"></i><span id="gwChipN">0</span></button>
       <div id="mapTabs" class="map-tabs" role="group" aria-label="რუკის ფილტრები"></div>
       <div id="sheet" class="sheet hidden" role="dialog" aria-label="SOS"></div>
       <div id="mapDock" class="map-dock">
@@ -1684,13 +1690,10 @@ function drawDrops() {
       .on('click', () => openDrop(d)).addTo(dropGroup);
   });
 }
+let gwCur = null;
 async function refreshGw() {
-  const chip = $('gwChip');
-  try {
-    const g = await A.giveawayCurrent();
-    chip.classList.toggle('hidden', !g);
-    if (g) $('gwChipN').textContent = String(g.my_tickets);
-  } catch (e) { chip.classList.add('hidden'); }
+  try { gwCur = await A.giveawayCurrent(); } catch (e) { gwCur = null; }
+  drawTabs();
 }
 function openDrop(d) {
   const gift = d.kind === 'gift';
@@ -1740,7 +1743,6 @@ async function openMyTickets() {
   }
   openSheet(...nodes);
 }
-$('gwChip').onclick = openMyTickets;
 nySnowInit();
 const allItems = () => [...sosList.map(a => ({ kind: 'sos', a })), ...strayList.map(a => ({ kind: 'stray', a }))];
 const openItem = t => t.kind === 'sos' ? openAlert(t.a) : openStray(t.a);
@@ -2194,13 +2196,45 @@ async function loadPlaces() {
 }
 function drawTabs() {
   // ჩანართი ჩანს მხოლოდ მაშინ, როცა კატეგორიაში რამე არის (ან ჩართულია)
-  $('mapTabs').replaceChildren(...listTab(), ...TABS.map(([k, t, ic, c]) => {
+  $('mapTabs').replaceChildren(santaTab(), ...listTab(), ...TABS.map(([k, t, ic, c]) => {
     const on = tabsOn.has(k);
     const b = el('button', { type: 'button', className: 'map-tab' + (on ? ' on' : ''), onclick: () => toggleTab(k) });
     b.dataset.k = k; b.style.setProperty('--c', c); b.setAttribute('aria-label', t); b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.title = t;
     const i = el('i', { className: 'fa-solid ' + ic }); i.setAttribute('aria-hidden', 'true'); b.append(i);
     return b;
   }));
+}
+const SANTA_SVG = '<svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true"><circle cx="20" cy="24" r="10" fill="#FFD9B8"/><path d="M8 26c1 8 7 12 12 12s11-4 12-12c-3 4-7 5-12 5s-9-1-12-5z" fill="#fff"/><path d="M10 21C10 12 14 6 21 6c5 0 8 3 9 8l-2 7z" fill="#E53935"/><rect x="8" y="17" width="24" height="6" rx="3" fill="#fff"/><circle cx="31" cy="7" r="3.2" fill="#fff"/><circle cx="16.5" cy="25" r="1.3" fill="#0F172A"/><circle cx="23.5" cy="25" r="1.3" fill="#0F172A"/><circle cx="20" cy="28" r="2" fill="#F48A8A"/></svg>';
+function santaTab() {   // საახალწლო გათამაშების ინფორმაცია
+  const b = el('button', { type: 'button', className: 'map-tab santa', onclick: openGwInfo });
+  b.setAttribute('aria-label', 'საახალწლო გათამაშება'); b.title = 'საახალწლო გათამაშება'; b.innerHTML = SANTA_SVG;
+  if (user && gwCur && gwCur.my_tickets > 0) b.append(el('span', { className: 'tab-n', textContent: String(gwCur.my_tickets) }));
+  return b;
+}
+async function openGwInfo() {
+  const g = gwCur;
+  const nodes = [el('h3', { textContent: 'საახალწლო გათამაშება' })];
+  if (g && g.ends_at) {
+    const ms = Math.max(0, new Date(g.ends_at) - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+    const box = (n, t) => el('div', {}, el('b', { textContent: String(n).padStart(2, '0') }), el('small', { textContent: t }));
+    nodes.push(el('div', { className: 'gw-cd' }, box(d, 'დღე'), box(h, 'საათი'), box(m, 'წუთი')));
+  } else nodes.push(el('div', { className: 'gw-cd soon', textContent: '❄ მალე · Coming soon' }));
+  const row = (ic, cls, t, sub, onclick) => {
+    const r = el(onclick ? 'button' : 'div', { className: 'gw-row', type: onclick ? 'button' : undefined, onclick });
+    const ico = el('span', { className: 'gw-ic ' + cls }); ico.innerHTML = '<i class="fa-solid ' + ic + '" aria-hidden="true"></i>';
+    r.append(ico, el('div', {}, el('b', { textContent: t }), el('small', { textContent: sub })));
+    return r;
+  };
+  nodes.push(row('fa-ticket', 'l', 'როგორ ვითამაშო?', 'ეძებეთ ბილეთები რუკაზე და შეაგროვეთ ისინი. რაც მეტი გექნებათ, მით მეტი შანსი გაქვთ'));
+  nodes.push(row('fa-gift', 'p', 'საჩუქრები', 'რუკაზე საჩუქრებიც იმალება. ვინც პირველი იპოვის, მას ერგება'));
+  if (user) {
+    let pr = []; try { pr = await A.myPrizes(); } catch (e) {}
+    if (g) nodes.push(row('fa-trophy', 'r', 'ჩემი ბილეთები: ' + g.my_tickets, 'დააჭირეთ ბილეთების სიის სანახავად', openMyTickets));
+    pr.forEach(p => { nodes.push(row('fa-gifts', 'p', 'მოგებული: ' + p.title, 'კოდი: ' + p.claim_code)); });
+    if (pr.length) nodes.push(el('p', { textContent: 'საჩუქრის მისაღებად მოგვწერეთ: ' + CONTACT_EMAIL }));
+  } else nodes.push(el('p', { textContent: 'ბილეთების ასაღებად შედით ან დარეგისტრირდით.' }));
+  nodes.push(closeBtn());
+  openSheet(...nodes);
 }
 function listTab() {
   if (!document.body.classList.contains('guest')) return [];   // ქვედა მენიუში უკვე არის „კატალოგი“
