@@ -2,7 +2,7 @@
 <html lang="ka">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https://oyqcbyygxcpilunvtuwh.supabase.co https://tile.openstreetmap.org https://*.basemaps.cartocdn.com https://www.googletagmanager.com https://*.google-analytics.com; connect-src 'self' https://oyqcbyygxcpilunvtuwh.supabase.co wss://oyqcbyygxcpilunvtuwh.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https://oyqcbyygxcpilunvtuwh.supabase.co https://tile.openstreetmap.org https://*.basemaps.cartocdn.com https://www.googletagmanager.com https://*.google-analytics.com https://www.facebook.com; connect-src 'self' https://oyqcbyygxcpilunvtuwh.supabase.co wss://oyqcbyygxcpilunvtuwh.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.facebook.com https://connect.facebook.net; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <style id="antiframe">html{display:none}
 </style>
@@ -10,6 +10,9 @@
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-W9RMCPM3');</script>
 <!-- End Google Tag Manager -->
+<!-- Meta Pixel -->
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1821745042405580');fbq('track','PageView');</script>
+<!-- End Meta Pixel -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#ffffff">
 <meta name="description" content="ძაღლები და მათი ადამიანები ერთ რუკაზე: ნახე, ვინ სეირნობს ახლოს და დაეხმარე დაკარგულ ცუგოებს.">
@@ -1110,6 +1113,11 @@ const demo = {
 
 if (!DEMO) sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const A = DEMO ? demo : real;
+// რეგისტრაციის მოვლენა რეკლამისთვის (Meta Pixel + GTM)
+function trackSignup() {
+  if (DEMO) return;
+  try { if (window.fbq) fbq('track', 'CompleteRegistration'); (window.dataLayer = window.dataLayer || []).push({ event: 'sign_up' }); } catch (e) { /* ანალიტიკა არაა კრიტიკული */ }
+}
 
 /* ---------- მდგომარეობა ---------- */
 let user = null, dog = null, me = null, walking = false;
@@ -1176,7 +1184,7 @@ $('loginBtn').onclick = async () => {
     const code = $('code').value.trim();
     if (code.length < 6) return toast('ჩაწერეთ მეილზე მიღებული კოდი');
     btn.disabled = true;
-    try { await A.verifySignup(email, code); } // შესვლას route() თავისით გააგრძელებს
+    try { await A.verifySignup(email, code); trackSignup(); } // შესვლას route() თავისით გააგრძელებს
     catch (e) { toast(authError(e)); }
     btn.disabled = false; return;
   }
@@ -1188,7 +1196,7 @@ $('loginBtn').onclick = async () => {
   try {
     if (signUpMode) {
       const signedIn = await A.signUp(email, pw);
-      if (!signedIn) { setCodeStep(true); toast('კოდი გამოგიგზავნეთ მეილზე'); }
+      if (!signedIn) { setCodeStep(true); toast('კოდი გამოგიგზავნეთ მეილზე'); } else trackSignup();
     } else await A.signIn(email, pw);
   } catch (e) {
     if (/not confirmed/i.test((e && e.message) || '')) { // ელფოსტა ჯერ არ დაუდასტურებია
