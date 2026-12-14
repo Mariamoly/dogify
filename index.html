@@ -7,11 +7,13 @@
 <style id="antiframe">html{display:none}
 </style>
 <script>if (window.top === window.self) { document.getElementById("antiframe").remove(); } else { try { window.top.location = window.self.location; } catch (e) { /* ჩარჩოში ცარიელი გვერდი რჩება */ } }</script>
-<!-- Google Tag Manager -->
-<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','GTM-W9RMCPM3');</script>
-<!-- End Google Tag Manager -->
-<!-- Meta Pixel -->
-<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1821745042405580');fbq('track','PageView');</script>
+<script>
+// tracking stub-ები — თანხმობამდე არაფერი იტვირთება/იგზავნება
+window.dataLayer = window.dataLayer || [];
+!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+n.push=n;n.loaded=!0;n.version='2.0';n.queue=[]}(window,document);
+</script>
 <!-- End Meta Pixel -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#ffffff">
@@ -528,12 +530,16 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 .svc-card .pet-marker{border-radius:18px}
 @media (min-width:500px){.map-tabs{right:28px;top:100px;bottom:auto;gap:14px}.map-tab{width:60px;height:60px;font-size:1.4rem;border-width:3px}.map-tab[data-k]:hover{transform:scale(1.08)}.dock-btn.locate{position:static;width:48px;height:48px;border:0;background:#f1f3f5;box-shadow:none}}
 
+.ck-consent{position:fixed;left:12px;right:12px;bottom:12px;z-index:3000;max-width:540px;margin:0 auto;background:#0F172A;color:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.35);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:14px;line-height:1.45}
+.ck-consent[hidden]{display:none}
+.ck-text{flex:1 1 240px} .ck-link{color:#C8FF00}
+.ck-actions{display:flex;gap:8px}
+.ck-btn{border:0;border-radius:20px;padding:9px 16px;font-weight:700;cursor:pointer;font-size:14px}
+.ck-decline{background:transparent;color:#cbd5e1;border:1px solid #475569}
+.ck-accept{background:#C8FF00;color:#0F172A}
 </style>
 </head>
 <body class="guest">
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-W9RMCPM3" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><symbol id="dogify-logo" viewBox="9 8 422 457"><path fill="#321078" fill-rule="evenodd" clip-rule="evenodd" d="M 122,116 L 116,122 L 110,133 L 108,141 L 108,148 L 111,160 L 115,167 L 122,174 L 129,179 L 128,189 L 127,190 L 127,216 L 128,217 L 128,222 L 131,234 L 136,247 L 147,266 L 158,279 L 170,290 L 178,300 L 184,312 L 187,324 L 186,340 L 183,352 L 180,359 L 180,362 L 176,372 L 176,375 L 172,385 L 172,388 L 169,395 L 168,405 L 167,406 L 167,415 L 168,416 L 169,425 L 177,442 L 191,455 L 201,460 L 211,463 L 224,464 L 225,465 L 281,465 L 282,464 L 293,464 L 294,463 L 305,462 L 331,454 L 353,443 L 373,429 L 396,406 L 409,387 L 417,371 L 427,341 L 429,324 L 430,323 L 430,312 L 431,311 L 430,280 L 429,279 L 428,267 L 424,250 L 413,222 L 405,208 L 391,189 L 374,172 L 358,160 L 334,147 L 315,140 L 303,137 L 298,137 L 291,135 L 283,135 L 282,134 L 259,134 L 242,138 L 221,150 L 215,150 L 180,134 L 173,122 L 167,116 L 158,111 L 152,109 L 138,109 L 131,111 Z M 330,172 L 340,177 L 353,186 L 374,206 L 387,224 L 396,242 L 401,256 L 405,272 L 406,285 L 407,286 L 407,315 L 406,316 L 405,328 L 403,331 L 351,331 L 338,324 L 331,314 L 329,307 L 329,173 Z M 300,161 L 305,164 L 305,307 L 309,323 L 316,335 L 326,345 L 337,351 L 347,354 L 356,354 L 357,355 L 394,355 L 396,354 L 397,357 L 389,374 L 381,386 L 371,398 L 363,406 L 348,418 L 329,429 L 311,436 L 294,440 L 288,440 L 287,441 L 220,441 L 219,440 L 215,440 L 202,434 L 193,423 L 191,417 L 191,412 L 190,411 L 191,403 L 201,374 L 201,371 L 206,357 L 210,340 L 210,319 L 205,301 L 200,290 L 194,281 L 185,271 L 186,270 L 193,274 L 210,280 L 225,281 L 230,277 L 232,273 L 232,267 L 231,264 L 227,260 L 209,255 L 193,247 L 185,241 L 173,229 L 165,217 L 160,206 L 157,196 L 156,181 L 168,174 L 175,166 L 179,159 L 199,169 L 214,175 L 224,175 L 227,174 L 249,161 L 260,158 L 282,158 L 283,159 Z M 253,184 L 252,185 L 248,185 L 242,188 L 236,194 L 232,202 L 232,214 L 236,222 L 242,228 L 248,231 L 258,232 L 269,228 L 275,222 L 279,213 L 279,203 L 275,194 L 269,188 L 263,185 Z"/><path fill="#B8F000" fill-rule="evenodd" clip-rule="evenodd" d="M 197,77 L 187,70 L 169,62 L 161,60 L 156,60 L 155,59 L 133,59 L 114,64 L 101,70 L 91,77 L 77,91 L 70,101 L 61,123 L 60,133 L 59,134 L 59,157 L 60,158 L 60,163 L 62,171 L 68,186 L 80,203 L 89,212 L 91,213 L 100,213 L 107,206 L 107,197 L 92,179 L 86,167 L 83,155 L 83,135 L 85,127 L 89,117 L 96,106 L 107,95 L 123,86 L 133,83 L 149,82 L 166,86 L 181,95 L 192,106 L 200,109 L 204,108 L 211,101 L 211,92 Z"/><path fill="#B8F000" fill-rule="evenodd" clip-rule="evenodd" d="M 232,40 L 222,32 L 209,24 L 186,14 L 165,9 L 134,8 L 133,9 L 119,10 L 92,18 L 78,25 L 64,34 L 43,53 L 35,63 L 22,84 L 14,105 L 10,122 L 10,128 L 9,129 L 9,160 L 10,161 L 11,173 L 16,188 L 16,191 L 24,209 L 37,229 L 54,247 L 56,248 L 67,247 L 72,241 L 72,232 L 53,210 L 43,193 L 35,170 L 35,166 L 33,160 L 33,152 L 32,151 L 32,138 L 33,137 L 34,123 L 39,106 L 48,87 L 58,73 L 74,57 L 95,43 L 116,35 L 130,33 L 131,32 L 157,32 L 158,33 L 169,34 L 185,39 L 205,50 L 214,57 L 228,71 L 238,72 L 242,70 L 246,65 L 246,56 L 243,51 Z"/></symbol></svg>
 
 
@@ -2345,6 +2351,41 @@ function renderCatalog() {
 if (DEMO) $('demoBanner').classList.remove('hidden');
 A.onAuth(route);
 route();
+</script>
+<!-- Consent banner -->
+<div id="ckConsent" class="ck-consent" role="dialog" aria-live="polite" hidden>
+<div class="ck-text">
+ვიყენებთ ანალიტიკას (Google, Meta) აპის გასაუმჯობესებლად. ჩავრთოთ ტრეკინგი?
+დეტალები — <a href="#" id="ckPriv" class="ck-link">კონფიდენციალურობის პოლიტიკაში</a>.
+</div>
+<div class="ck-actions">
+<button type="button" id="ckDecline" class="ck-btn ck-decline">უარი</button>
+<button type="button" id="ckAccept" class="ck-btn ck-accept">თანხმობა</button>
+</div>
+</div>
+<script>
+(function(){
+var KEY='dogify_consent_v1';
+function grant(){
+// Meta Pixel
+var t=document.createElement('script');t.async=!0;
+t.src='https://connect.facebook.net/en_US/fbevents.js';document.head.appendChild(t);
+fbq('init','1821745042405580'); fbq('track','PageView');
+// Google Tag Manager (მოიცავს GA-საც)
+(function(w,d,s,l,i){w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
+var j=d.createElement(s);j.async=!0;j.src='https://www.googletagmanager.com/gtm.js?id='+i;
+d.head.appendChild(j);})(window,document,'script','dataLayer','GTM-W9RMCPM3');
+}
+var saved=null; try{saved=localStorage.getItem(KEY);}catch(e){}
+if(saved==='granted'){ grant(); return; }
+if(saved==='denied'){ return; }
+var el=document.getElementById('ckConsent'); if(!el) return; el.hidden=false;
+document.getElementById('ckPriv').onclick=function(e){ e.preventDefault(); try{ openLegal(); }catch(x){} };
+document.getElementById('ckAccept').onclick=function(){
+try{localStorage.setItem(KEY,'granted');}catch(e){} el.hidden=true; grant(); };
+document.getElementById('ckDecline').onclick=function(){
+try{localStorage.setItem(KEY,'denied');}catch(e){} el.hidden=true; };
+})();
 </script>
 </body>
 </html>
