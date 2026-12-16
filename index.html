@@ -2,7 +2,7 @@
 <html lang="ka">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https://oyqcbyygxcpilunvtuwh.supabase.co https://tile.openstreetmap.org https://*.basemaps.cartocdn.com https://www.googletagmanager.com https://*.google-analytics.com https://www.facebook.com; connect-src 'self' https://oyqcbyygxcpilunvtuwh.supabase.co wss://oyqcbyygxcpilunvtuwh.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.facebook.com https://connect.facebook.net; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://connect.facebook.net https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; img-src 'self' data: blob: https://oyqcbyygxcpilunvtuwh.supabase.co https://tile.openstreetmap.org https://*.basemaps.cartocdn.com https://www.googletagmanager.com https://*.google-analytics.com https://www.facebook.com; connect-src 'self' https://oyqcbyygxcpilunvtuwh.supabase.co wss://oyqcbyygxcpilunvtuwh.supabase.co https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.facebook.com https://connect.facebook.net https://cdn.jsdelivr.net https://storage.googleapis.com; frame-src https://www.googletagmanager.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <style id="antiframe">html{display:none}
 </style>
@@ -1222,10 +1222,53 @@ $('logout1').onclick = logout; $('logout2').onclick = logout;
 
 /* ---------- ძაღლის პროფილის შექმნა ---------- */
 $('avatar').onclick = () => $('photo').click();
+/* ---------- ფოტოს შემოწმება: ძაღლია თუ არა (COCO-SSD, ბრაუზერში) ---------- */
+let _dogModel = null, _dogModelLoading = null;
+function _loadScript(src) {
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src; s.async = true; s.onload = res;
+    s.onerror = () => rej(new Error('ვერ ჩაიტვირთა: ' + src));
+    document.head.appendChild(s);
+  });
+}
+function dogModel() {
+  if (_dogModel) return Promise.resolve(_dogModel);
+  if (!_dogModelLoading) _dogModelLoading = (async () => {
+    if (typeof cocoSsd === 'undefined') {
+      await _loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js');
+      await _loadScript('https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js');
+    }
+    _dogModel = await cocoSsd.load();
+    return _dogModel;
+  })();
+  return _dogModelLoading;
+}
+// { ok, person, soft } — soft:true ნიშნავს მოდელი ვერ ჩაიტვირთა → არ ვბლოკავთ (fail-open)
+async function photoHasDog(blob) {
+  let model;
+  try { model = await dogModel(); } catch (e) { console.warn('dog-model:', e); return { ok: true, soft: true }; }
+  const img = new Image(); img.src = URL.createObjectURL(blob);
+  try { await img.decode(); } catch (e) { URL.revokeObjectURL(img.src); return { ok: true, soft: true }; }
+  let preds = [];
+  try { preds = await model.detect(img); } catch (e) { URL.revokeObjectURL(img.src); return { ok: true, soft: true }; }
+  URL.revokeObjectURL(img.src);
+  const dog = preds.find(p => p.class === 'dog' && p.score >= 0.5);
+  const person = preds.find(p => p.class === 'person' && p.score >= 0.5);
+  return { ok: !!dog, person: !!person };
+}
+
 $('photo').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try {
-    pendingBlob = await compress(f);
+    const blob = await compress(f);
+    toast('ფოტოს შემოწმება…');
+    const chk = await photoHasDog(blob);
+    if (!chk.ok) {
+      pendingBlob = null;
+      return toast(chk.person ? 'ფოტოზე ძაღლი ვერ მოიძებნა (ადამიანია?). ატვირთეთ ძაღლის ფოტო' : 'ფოტოზე ძაღლი ვერ მოიძებნა. ატვირთეთ ძაღლის ფოტო');
+    }
+    pendingBlob = blob;
     $('avatar').style.backgroundImage = 'url("' + URL.createObjectURL(pendingBlob) + '")';
     $('avatar').innerHTML = '';
   } catch (err) { toast(err.message); }
@@ -1297,8 +1340,12 @@ $('profileImg').onclick = () => $('photo2').click();
 $('photo2').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
+    const blob = await compress(f);
+    toast('ფოტოს შემოწმება…');
+    const chk = await photoHasDog(blob);
+    if (!chk.ok) return toast(chk.person ? 'ფოტოზე ძაღლი ვერ მოიძებნა (ადამიანია?)' : 'ფოტოზე ძაღლი ვერ მოიძებნა');
     toast('ფოტო იტვირთება...');
-    dog = await A.updatePhoto(user.id, dog, await compress(f));
+    dog = await A.updatePhoto(user.id, dog, blob);
     fillProfile(); drawMe(); toast('ფოტო განახლდა');
   } catch (err) { toast('შეცდომა: ' + (err.message || err)); }
 };
