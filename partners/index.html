@@ -127,12 +127,17 @@ p{margin:0}
 .days{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .days span{background:#fff;color:var(--p);font-weight:700;font-size:14px;border-radius:99px;padding:7px 14px;box-shadow:inset 0 0 0 2px var(--pink)}
 @media(max-width:700px){.adv{grid-template-columns:1fr}.av{max-width:220px}}
+.top1{margin-bottom:30px}
+.soc{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:18px;font-size:14px;font-weight:700;color:var(--p2)}
+.soc a,.soc .sb{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--p);text-decoration:none;border-radius:99px;padding:7px 14px;min-height:38px;box-shadow:inset 0 0 0 2px var(--lav)}
+.soc a:hover{box-shadow:inset 0 0 0 2px var(--rose)}
+.soc i svg{width:17px;height:17px}
 .rl{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:30px;align-items:center;padding:26px;border-radius:28px;background:linear-gradient(120deg,rgba(255,230,242,.9),rgba(230,244,255,.9))}
 .rlt h2{font-size:clamp(26px,3.2vw,40px);margin:12px 0 10px}
 .rlt p{color:var(--mut);font-size:16px}
 .nx{display:inline-block;margin-top:16px;font-weight:800;color:var(--rose);text-decoration:none;border-bottom:2px solid var(--pink);padding-bottom:2px}
 .rls{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 14px;justify-content:safe center}
-.rc{flex:0 0 auto;width:min(240px,62vw);scroll-snap-align:center;display:grid;gap:8px}
+.rc{flex:0 0 auto;width:min(230px,58vw);scroll-snap-align:center;display:grid;gap:8px}
 .rc .rv{aspect-ratio:9/16;border-radius:22px;overflow:hidden;border:5px solid #fff;box-shadow:0 22px 44px -26px rgba(75,42,158,.7);background:#2a1d55}
 .rc video{width:100%;height:100%;object-fit:cover;display:block}
 .rc b{font-size:15px;color:var(--p)}.rc small{display:block;font-size:13px;color:var(--mut)}
@@ -161,6 +166,16 @@ p{margin:0}
  <div class="top">
   <span class="tg">CONNECT · FIND · CARE</span>
   <span class="pn">საახალწლო ზღაპარი პარტნიორებისთვის · 1/2</span>
+ </div>
+ <div class="rl top1" id="reels">
+  <div class="rlt">
+   <span class="k">დღის საჩუქრები</span>
+   <h2>ზღაპარი, რომელიც უკვე დაიწყო</h2>
+   <p>ყოველდღე Advent კალენდარში ახალი საჩუქარი იმალება და თითოეულს თავისი საახალწლო რილსი აქვს. ნახეთ, როგორ წარვადგენთ Dogify-ს და ჩვენს პარტნიორებს, თქვენს საჩუქარსაც ასე გავაცოცხლებთ.</p>
+   <a class="nx" href="#cal">თქვენი რილსი შემდეგი შეიძლება იყოს. აირჩიეთ თქვენი დღე ↓</a>
+   <div class="soc"><span>გამოგვყევით:</span><a href="https://instagram.com/dogify.ge" target="_blank" rel="noopener"><i data-i="ig"></i>Instagram</a><span class="sb"><i data-i="fb"></i>Facebook: Dogify</span><a href="https://www.dogify.ge" target="_blank" rel="noopener"><i data-i="globe"></i>dogify.ge</a></div>
+  </div>
+  <div class="rls" id="rls"></div>
  </div>
  <div class="hero">
   <div class="ht"><span class="k"><span class="live"></span>მალე იწყება · 30 იანვრამდე</span>
@@ -199,17 +214,6 @@ p{margin:0}
     <p>ყოველდღე კალენდარში ერთი ახალი კარი იღება და მის მიღმა ცუგოებს საჩუქარი ელოდება. დაიკავეთ თქვენი კარი: ამ დღეს თქვენი საჩუქარი რუკაზე დაიმალება, თქვენი სახელით.</p>
     <div class="days" aria-hidden="true"><span>ყოველდღე</span><span>30 იანვრამდე</span><span>ახალი საჩუქარი</span></div>
    </div>
-  </div>
- </div>
- <div class="blk">
-  <div class="rl" id="reels">
-   <div class="rlt">
-    <span class="k">დღის საჩუქრები</span>
-    <h2>ზღაპარი, რომელიც უკვე დაიწყო</h2>
-    <p>ყოველდღე Advent კალენდარში ახალი საჩუქარი იმალება და თითოეულს თავისი საახალწლო რილსი აქვს. ნახეთ, როგორ წარვადგენთ Dogify-ს და ჩვენს პარტნიორებს, თქვენს საჩუქარსაც ასე გავაცოცხლებთ.</p>
-    <a class="nx" href="#cal">თქვენი რილსი შემდეგი შეიძლება იყოს. აირჩიეთ თქვენი დღე ↓</a>
-   </div>
-   <div class="rls" id="rls"></div>
   </div>
  </div>
  <div class="blk">
@@ -403,6 +407,9 @@ const I={
  snow:'<path d="M12 2v20M4.9 4.9l14.2 14.2M2 12h20M4.9 19.1L19.1 4.9M9 3l3 3 3-3M9 21l3-3 3 3M3 9l3 3-3 3M21 9l-3 3 3 3"/>',
  phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
  mail:'<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 7l10 6 10-6"/>',
+ ig:'<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.01"/>',
+ fb:'<path d="M15 3h-2.5A3.5 3.5 0 0 0 9 6.5V10H6.5v3.5H9V21h3.5v-7.5H15l.5-3.5h-3V7a1 1 0 0 1 1-1H15z"/>',
+ globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
  store:'<path d="M3 9l1.5-5h15L21 9M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 13v8h14v-8M10 21v-5h4v5"/>',
  vet:'<path d="M5 3v6a5 5 0 0 0 10 0V3M5 3H3M15 3h2M10 14v2a5 5 0 0 0 10 0v-3"/><circle cx="20" cy="11" r="2"/>',
@@ -464,7 +471,8 @@ $('genList').innerHTML=[
 
 /* reels: [file, poster, title, subtitle] ; add daily partner reels below */
 const REELS=[
- ['reel-dogify.mp4','reel-dogify.jpg','Dogify','როგორ მუშაობს ცუგოების რუკა']
+ ['reel-dogify.mp4','reel-dogify.jpg','Dogify','როგორ მუშაობს ცუგოების რუკა'],
+ ['reel-17.mp4','reel-17.jpg','17 დეკემბერი · დღის საჩუქარი','ირმის ჰუდი ცუგოსთვის']
 ];
 $('rls').innerHTML=REELS.map(([f,p,t,d])=>`<div class="rc"><div class="rv"><video src="${f}" poster="${p}" controls playsinline muted loop preload="metadata"></video></div><div><b>${t}</b><small>${d}</small></div></div>`).join('');
 /* play a reel only while it is on screen */
