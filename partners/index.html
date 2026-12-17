@@ -127,6 +127,17 @@ p{margin:0}
 .days{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
 .days span{background:#fff;color:var(--p);font-weight:700;font-size:14px;border-radius:99px;padding:7px 14px;box-shadow:inset 0 0 0 2px var(--pink)}
 @media(max-width:700px){.adv{grid-template-columns:1fr}.av{max-width:220px}}
+.rl{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:30px;align-items:center;padding:26px;border-radius:28px;background:linear-gradient(120deg,rgba(255,230,242,.9),rgba(230,244,255,.9))}
+.rlt h2{font-size:clamp(26px,3.2vw,40px);margin:12px 0 10px}
+.rlt p{color:var(--mut);font-size:16px}
+.nx{display:inline-block;margin-top:16px;font-weight:800;color:var(--rose);text-decoration:none;border-bottom:2px solid var(--pink);padding-bottom:2px}
+.rls{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 14px;justify-content:safe center}
+.rc{flex:0 0 auto;width:min(240px,62vw);scroll-snap-align:center;display:grid;gap:8px}
+.rc .rv{aspect-ratio:9/16;border-radius:22px;overflow:hidden;border:5px solid #fff;box-shadow:0 22px 44px -26px rgba(75,42,158,.7);background:#2a1d55}
+.rc video{width:100%;height:100%;object-fit:cover;display:block}
+.rc b{font-size:15px;color:var(--p)}.rc small{display:block;font-size:13px;color:var(--mut)}
+@media(max-width:800px){.rl{grid-template-columns:1fr}.rls{justify-content:flex-start}}
+@media(max-width:520px){.rl{padding:16px}}
 .mh{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:34px;align-items:center;padding:28px;border-radius:28px;background:linear-gradient(120deg,rgba(230,244,255,.9),rgba(239,232,255,.9))}
 .mh h2{font-size:clamp(26px,3.2vw,40px);margin:12px 0 10px}
 .ml{color:var(--mut);font-size:16px;margin-bottom:18px;max-width:46ch}
@@ -188,6 +199,17 @@ p{margin:0}
     <p>ყოველდღე კალენდარში ერთი ახალი კარი იღება და მის მიღმა ცუგოებს საჩუქარი ელოდება. დაიკავეთ თქვენი კარი: ამ დღეს თქვენი საჩუქარი რუკაზე დაიმალება, თქვენი სახელით.</p>
     <div class="days" aria-hidden="true"><span>ყოველდღე</span><span>30 იანვრამდე</span><span>ახალი საჩუქარი</span></div>
    </div>
+  </div>
+ </div>
+ <div class="blk">
+  <div class="rl" id="reels">
+   <div class="rlt">
+    <span class="k">დღის საჩუქრები</span>
+    <h2>ზღაპარი, რომელიც უკვე დაიწყო</h2>
+    <p>ყოველდღე Advent კალენდარში ახალი საჩუქარი იმალება და თითოეულს თავისი საახალწლო რილსი აქვს. ნახეთ, როგორ წარვადგენთ Dogify-ს და ჩვენს პარტნიორებს, თქვენს საჩუქარსაც ასე გავაცოცხლებთ.</p>
+    <a class="nx" href="#cal">თქვენი რილსი შემდეგი შეიძლება იყოს. აირჩიეთ თქვენი დღე ↓</a>
+   </div>
+   <div class="rls" id="rls"></div>
   </div>
  </div>
  <div class="blk">
@@ -439,6 +461,15 @@ $('genList').innerHTML=[
  ['trophy','კამპანიის ბოლო დღეს თქვენი საჩუქარი მთავარ გამარჯვებულს გადაეცემა'],
  ['ticket','გამარჯვებული ის არის, ვისი ბილეთიც ბოლო დღის გათამაშებაში ამოვა']
 ].map(x=>li(...x)).join('');
+
+/* reels: [file, poster, title, subtitle] ; add daily partner reels below */
+const REELS=[
+ ['reel-dogify.mp4','reel-dogify.jpg','Dogify','როგორ მუშაობს ცუგოების რუკა']
+];
+$('rls').innerHTML=REELS.map(([f,p,t,d])=>`<div class="rc"><div class="rv"><video src="${f}" poster="${p}" controls playsinline muted loop preload="metadata"></video></div><div><b>${t}</b><small>${d}</small></div></div>`).join('');
+/* play a reel only while it is on screen */
+const rio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.play().catch(()=>{})}else v.pause()}),{threshold:.6});
+for(const v of document.querySelectorAll('.rc video'))rio.observe(v);
 
 /* special offer countdown: until 17 Dec end of day (Tbilisi) */
 const offEnd=new Date('2026-12-17T23:59:59+04:00');
