@@ -537,6 +537,15 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 .ck-btn{border:0;border-radius:20px;padding:9px 16px;font-weight:700;cursor:pointer;font-size:14px}
 .ck-decline{background:transparent;color:#cbd5e1;border:1px solid #475569}
 .ck-accept{background:#C8FF00;color:#0F172A}
+.cat-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-right:44px}.cat-head h3{padding-right:0!important}
+.cat-plus{width:36px;height:36px;flex:none;border:0;border-radius:50%;background:#C8FF00;color:#0F172A;font-size:1.05rem;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(200,255,0,.55)}
+.pf-chips{display:flex;flex-wrap:wrap;gap:8px}
+.pf-chip{border:1.5px solid #dee2e6;background:#fff;border-radius:20px;padding:7px 13px;font-size:.82rem;font-weight:700;color:#475569}
+.pf-chip.on{background:#9B6BFF;border-color:#9B6BFF;color:#fff}
+.pf-row{display:flex;gap:10px;align-items:flex-end}.pf-row>div{flex:1;min-width:0}
+.pf-logo{width:64px;height:64px;flex:none;border:2px dashed #B58CFF;border-radius:14px;background:#faf7ff center/contain no-repeat;color:#8A5CF0;font-size:.68rem;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.pf-two{display:flex;gap:8px}.pf-two>div{flex:1;min-width:0}
+.pf-note{font-size:.76rem;color:#64748b;line-height:1.4}
 </style>
 </head>
 <body class="guest">
@@ -1017,6 +1026,7 @@ const real = {
   async activeStrays() { const { data, error } = await sb.rpc('active_strays'); if (error) throw error; return data || []; },
   async activeDrops() { const { data, error } = await sb.rpc('active_drops'); if (error) throw error; return data || []; },
   async activePlaces() { const { data, error } = await sb.rpc('active_places'); if (error) throw error; return data || []; },
+  async submitPlace(d) { const { error } = await sb.rpc('submit_place_request', { p_category: d.category, p_name: d.name, p_logo: d.logo || '', p_link: d.link, p_lat: d.loc.lat, p_lng: d.loc.lng, p_phone: d.phone, p_email: d.email }); if (error) throw error; },
   async claimDrop(id) { const { data, error } = await sb.rpc('claim_drop', { p_id: id }); if (error) throw error; return data; },
   async myTickets() { const { data, error } = await sb.rpc('my_tickets'); if (error) throw error; return data || []; },
   async myPrizes() { const { data, error } = await sb.rpc('my_prizes'); if (error) throw error; return data || []; },
@@ -1084,6 +1094,7 @@ const demo = {
     return [{ id: 'demo-stray-0', photo_path: '', lat: lat - .003, lng: lng + .002, note: 'ყავისფერი, მცირე ზომის, ყელსაბამით', contact: '', created_at: new Date(Date.now() - 12 * 60000).toISOString(), is_mine: false }, ...(st.strays || [])];
   },
   async activePlaces() { return []; },
+  async submitPlace() { /* დემოში არაფერი იგზავნება */ },
   async activeDrops() { return []; }, async claimDrop() { return { status: 'gone' }; },
   async myTickets() { return []; }, async myPrizes() { return []; }, async giveawayCurrent() { return null; },
   async resolveStray(id) { const st = demoStore.get(); st.strays = (st.strays || []).filter(x => x.id !== id); demoStore.set(st); },
@@ -1684,6 +1695,7 @@ function sosError(e) {
   if (/stray limit/i.test(m)) return 'დღეში მაქსიმუმ 5 ძაღლის დამატება შეიძლება';
   if (/alert not available/i.test(m)) return 'ეს განგაში უკვე დასრულებულია';
   if (/too long/i.test(m)) return 'ტექსტი ძალიან გრძელია';
+  if (/too many requests/i.test(m)) return 'ძალიან ბევრი განცხადებაა, სცადეთ მოგვიანებით';
   return m || 'შეცდომა';
 }
 function drawSos() {
@@ -2336,11 +2348,94 @@ function openPlace(p) {
   if (p.address) rows.push(row('fa-location-dot', el('span', { textContent: p.address })));
   if (p.hours) rows.push(row('fa-clock', el('span', { textContent: p.hours })));
   if (p.note) rows.push(row('fa-circle-info', el('span', { textContent: p.note })));
+  if (p.link && /^https?:\/\//i.test(p.link)) rows.push(row('fa-link', el('a', { href: p.link, target: '_blank', rel: 'noopener noreferrer nofollow', textContent: p.link.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '').slice(0, 40) })));
   const head = el('div', { className: 'sheet-head' }, svcPin(p.category), el('div', {}, el('h3', { textContent: p.name || d.t }), el('p', { textContent: d.t + ' · ' + fmtDist(svcDist(p)) })));
   const acts = el('div', { className: 'svc-act' });
   if (p.phone && /^\+?[\d\s-]{6,20}$/.test(p.phone)) acts.append(el('a', { href: 'tel:' + p.phone.replace(/[^\d+]/g, ''), className: 'alt', textContent: 'დარეკვა' }));
   acts.append(el('a', { href: 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(p.lat + ',' + p.lng), target: '_blank', rel: 'noopener noreferrer', textContent: 'მარშრუტი' }));
   openSheet(head, ...rows, acts);
+}
+/* ---------- კომპანიის ლოკაციის დამატების განცხადება ---------- */
+let placeDraft = { category: null, name: '', logo: '', link: '', loc: null, phone: '', email: '' };
+function resizeLogo(file) {   // მაქს. 128px, პატარა ფაილი ბაზაში შესანახად
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 128 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      let u = c.toDataURL('image/webp', 0.85); if (!u.startsWith('data:image/webp')) u = c.toDataURL('image/png');
+      u.length <= 55000 ? res(u) : rej(new Error('ლოგო ძალიან დიდია'));
+    };
+    img.onerror = () => rej(new Error('ლოგო ვერ გაიხსნა'));
+    img.src = url;
+  });
+}
+function setPlacePin(lat, lng) {
+  clearPick();
+  const pin = el('div', { className: 'svc-pin' }); pin.style.background = '#9B6BFF'; pin.innerHTML = '<i class="fa-solid fa-store" aria-hidden="true"></i>';
+  pickMarker = L.marker([lat, lng], { icon: L.divIcon({ className: '', html: pin, iconSize: [40, 40], iconAnchor: [20, 20] }), zIndexOffset: 1000 }).addTo(layer);
+}
+function startPlacePick() {
+  closeSheet(); toast('დააჭირეთ რუკას თქვენი ადგილის მოსანიშნად', 8000); picking = true;
+  map.once('click', e => {
+    if (!picking) return; picking = false;
+    placeDraft.loc = { lat: e.latlng.lat, lng: e.latlng.lng };
+    setPlacePin(e.latlng.lat, e.latlng.lng);
+    openPlaceForm();
+  });
+}
+function openPlaceForm() {
+  const d = placeDraft;
+  const chips = el('div', { className: 'pf-chips' }, ...Object.entries(SVC).map(([k, v]) =>
+    el('button', { type: 'button', className: 'pf-chip' + (d.category === k ? ' on' : ''), textContent: v.t, onclick: () => { d.category = k; openPlaceForm(); } })));
+  const name = el('input', { type: 'text', maxLength: 80, placeholder: 'კომპანიის დასახელება', value: d.name });
+  name.setAttribute('aria-label', 'კომპანიის დასახელება');
+  const file = el('input', { type: 'file', accept: 'image/*', className: 'hidden' });
+  file.onchange = async e => { const f = e.target.files[0]; if (!f) return; try { d.logo = await resizeLogo(f); openPlaceForm(); } catch (err) { toast(err.message); } };
+  const logo = el('button', { type: 'button', className: 'pf-logo', onclick: () => file.click() });
+  if (d.logo) logo.style.backgroundImage = 'url("' + d.logo + '")'; else logo.innerHTML = '<i class="fa-solid fa-image" aria-hidden="true"></i><span>ლოგო</span>';
+  logo.setAttribute('aria-label', 'ლოგოს არჩევა');
+  const link = el('input', { type: 'text', maxLength: 300, placeholder: 'საიტი ან Facebook / Instagram ბმული', value: d.link });
+  link.inputMode = 'url'; link.setAttribute('aria-label', 'საიტის ან სოც. ქსელის ბმული'); link.autocapitalize = 'none';
+  const phone = el('input', { type: 'text', maxLength: 30, placeholder: 'ტელეფონი', value: d.phone }); phone.inputMode = 'tel'; phone.setAttribute('aria-label', 'ტელეფონი');
+  const email = el('input', { type: 'text', maxLength: 120, placeholder: 'ელფოსტა', value: d.email }); email.inputMode = 'email'; email.autocapitalize = 'none'; email.setAttribute('aria-label', 'ელფოსტა');
+  const has = !!d.loc;
+  const card = el('div', { className: 'loc-card' + (has ? ' done' : '') },
+    el('div', { className: 'loc-text' },
+      el('b', { textContent: has ? 'ადგილი მონიშნულია' : 'ადგილი არ არის არჩეული' }),
+      el('span', { textContent: has ? 'საჭიროების შემთხვევაში შეგიძლიათ შეცვალოთ' : 'მონიშნეთ თქვენი ადგილი რუკაზე' })),
+    el('button', { className: 'loc-pin', type: 'button', textContent: has ? 'შეცვლა' : 'მონიშვნა', onclick: startPlacePick }));
+  const normLink = v => { v = v.trim(); return v && !/^https?:\/\//i.test(v) ? 'https://' + v : v; };
+  const missing = () => !d.category ? 'აირჩიეთ კატეგორია' : d.name.trim().length < 2 ? 'ჩაწერეთ დასახელება' : !/^https?:\/\/[^\s.]+\.[^\s]{2,}$/i.test(normLink(d.link)) ? 'ჩაწერეთ საიტის ან სოც. ქსელის ბმული'
+    : !d.loc ? 'მონიშნეთ ადგილი რუკაზე' : d.phone.replace(/\D/g, '').length < 6 ? 'ჩაწერეთ ტელეფონი' : !/^\S+@\S+\.\S+$/.test(d.email.trim()) ? 'ჩაწერეთ სწორი ელფოსტა' : '';
+  const send = el('button', { className: 'btn-pub', type: 'button', textContent: 'გაგზავნა' });
+  const refresh = () => { const ok = !missing(); send.classList.toggle('ready', ok); send.setAttribute('aria-disabled', ok ? 'false' : 'true'); };
+  name.oninput = () => { d.name = name.value; refresh(); };
+  link.oninput = () => { d.link = link.value; refresh(); };
+  phone.oninput = () => { d.phone = phone.value; refresh(); };
+  email.oninput = () => { d.email = email.value; refresh(); };
+  send.onclick = async () => {
+    const why = missing(); if (why) return toast(why);
+    send.disabled = true;
+    try {
+      await A.submitPlace({ ...d, name: d.name.trim(), link: normLink(d.link), phone: d.phone.trim(), email: d.email.trim() });
+      placeDraft = { category: null, name: '', logo: '', link: '', loc: null, phone: '', email: '' };
+      clearPick(); closeSheet(); toast('განცხადება გაიგზავნა. გადავხედავთ და რუკაზე დავამატებთ', 4500);
+    } catch (e) { toast(sosError(e)); send.disabled = false; }
+  };
+  refresh();
+  openSheet(
+    el('h3', { textContent: 'დაამატეთ თქვენი ლოკაცია' }),
+    el('p', { className: 'pf-note', style: 'padding-right:40px', textContent: 'განცხადებას გადავხედავთ და დამტკიცების შემდეგ რუკაზე გამოჩნდება.' }),
+    el('div', { className: 'sec-head' }, el('span', { textContent: 'კატეგორია' })), chips,
+    el('div', { className: 'pf-row' }, el('div', {}, el('div', { className: 'sec-head', style: 'margin-bottom:6px' }, el('span', { textContent: 'დასახელება' })), name), logo), file,
+    el('div', { className: 'sec-head' }, el('span', { textContent: 'ბმული' })), link,
+    el('div', { className: 'sec-head' }, el('span', { textContent: 'მდებარეობა' })), card,
+    el('div', { className: 'sec-head' }, el('span', { textContent: 'კონტაქტი ჩვენთვის' })),
+    el('div', { className: 'pf-two' }, el('div', {}, phone), el('div', {}, email)),
+    el('p', { className: 'pf-note', textContent: 'ტელეფონი და ელფოსტა მხოლოდ ჩვენთვისაა და საიტზე არ ჩანს.' }),
+    send);
 }
 let catSel = 'all';
 function catBar(key) {   // კატალოგიდან გახსნილ ბარათზე: უკან სიაში ან რუკაზე ნახვა
@@ -2384,7 +2479,9 @@ function renderCatalog() {
       b.append(dot, el('b', { textContent: t }));
       return b;
     });
-    openSheet(el('h3', { textContent: 'რას ეძებთ?' }), ...(tiles.length ? [el('div', { className: 'cat-grid' }, ...tiles)] : [el('p', { textContent: 'ჯერ არაფერია' })]));
+    const plus = el('button', { type: 'button', className: 'cat-plus', onclick: () => openPlaceForm() });
+    plus.innerHTML = '<i class="fa-solid fa-plus"></i>'; plus.setAttribute('aria-label', 'დაამატეთ თქვენი ლოკაცია'); plus.title = 'დაამატეთ თქვენი ლოკაცია';
+    openSheet(el('div', { className: 'cat-head' }, el('h3', { textContent: 'რას ეძებთ?' }), plus), ...(tiles.length ? [el('div', { className: 'cat-grid' }, ...tiles)] : [el('p', { textContent: 'ჯერ არაფერია' })]));
     return;
   }
   const tab = TABS.find(x => x[0] === catSel);
