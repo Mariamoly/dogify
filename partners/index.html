@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta property="og:title" content="Dogify — საახალწლო კამპანია პარტნიორებისთვის">
-<meta property="og:description" content="შემოუერთდით Dogify-ის საახალწლო Advent კალენდარს: თქვენი საჩუქარი რუკაზე, კონტენტი და რეკლამა. სპეციალური ფასი 17 დეკემბრამდე.">
+<meta property="og:description" content="შემოუერთდით Dogify-ის საახალწლო Advent კალენდარს: თქვენი საჩუქარი რუკაზე, კონტენტი და რეკლამა.">
 <meta property="og:image" content="https://www.dogify.ge/og-image.png">
 <meta property="og:url" content="https://www.dogify.ge/partners/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E">
 <title>Dogify — საახალწლო ზღაპარი პარტნიორებისთვის</title>
-<meta name="claude:search" content="A two-page fairytale New Year proposal inviting pet shops, groomers, vets, dog hotels and pet-friendly cafes to join Dogify's holiday map campaign. Page one introduces Dogify, its map categories, the campaign and a promo video; page two lists the all-in-one partner package, a content mock-up, the 500 GEL starting price with a countdown to 30 January, and contacts. Pastel lavender, pink and sky-blue with falling snow.">
+<meta name="claude:search" content="A two-page fairytale New Year proposal inviting pet shops, groomers, vets, dog hotels and pet-friendly cafes to join Dogify's holiday map campaign. Page one introduces Dogify, its map categories, the campaign and a promo video; page two lists the all-in-one partner package, a content mock-up, a day picker, and contacts. Pastel lavender, pink and sky-blue with falling snow.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;700;800&family=Noto+Serif+Georgian:wght@800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
@@ -341,7 +341,6 @@ p{margin:0}
   <article class="tier gift">
    <div class="th"><span class="ib" style="background:var(--pink)" data-i="gift"></span><div><small>GIFT PARTNERSHIP</small><h3>ყველაფერი ერთ ჯადოსნურ ყუთში</h3></div></div>
    <ul id="giftList"></ul>
-   <p class="tp">500 <span>₾</span></p><p class="tpn">სპეციალური ფასი 17 დეკემბრამდე</p>
    <a class="btn pri" href="#cal">აირჩიეთ თქვენი დღე</a>
   </article>
   <article class="tier gen">
@@ -352,13 +351,12 @@ p{margin:0}
  </div>
  <div class="cal" id="cal">
   <div class="calh">
-   <div><span class="k"><span class="live"></span>ადგილები ივსება · 500 ₾ 17 დეკემბრამდე</span><h2>დაიკავეთ თქვენი დღე</h2>
+   <div><span class="k"><span class="live"></span>ადგილები ივსება</span><h2>დაიკავეთ თქვენი დღე</h2>
     <p>16-დან 30 დეკემბრამდე ყოველ დღეს თავისი საჩუქარი აქვს. აირჩიეთ დღე, როცა თქვენი საჩუქარი რუკაზე დაიმალება, და ის თქვენ დაგრჩებათ.</p></div>
-   <div class="calp"><small>სპეციალური შეთავაზება</small><b>500 <span>₾</span></b><em>ინტეგრაციის ფასი 17 დეკემბრამდე</em><div class="mini" id="mini"></div></div>
   </div>
   <div class="mon"><span data-i="snow"></span>დეკემბერი<span data-i="snow"></span></div>
   <div class="days2" id="days"></div>
-  <p class="cnote" id="cnote" aria-live="polite">აირჩიეთ დღე და დასაჯავშნად უპასუხეთ ამ წერილს. 17 დეკემბრის შემდეგ ფასი იზრდება.</p>
+  <p class="cnote" id="cnote" aria-live="polite">აირჩიეთ დღე და დასაჯავშნად უპასუხეთ ამ წერილს.</p>
  </div>
  <div class="cta">
   <div>
@@ -478,12 +476,6 @@ $('rls').innerHTML=REELS.map(([f,p,t,d])=>`<div class="rc"><div class="rv"><vide
 /* play a reel only while it is on screen */
 const rio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){v.play().catch(()=>{})}else v.pause()}),{threshold:.6});
 for(const v of document.querySelectorAll('.rc video'))rio.observe(v);
-
-/* special offer countdown: until 17 Dec end of day (Tbilisi) */
-const offEnd=new Date('2026-12-17T23:59:59+04:00');
-const tk=()=>{const ms=Math.max(0,offEnd-Date.now());const v=[Math.floor(ms/864e5),Math.floor(ms%864e5/36e5),Math.floor(ms%36e5/6e4)];
- $('mini').innerHTML=ms?v.map((x,n)=>`<span>${String(x).padStart(2,'0')}<small>${['დღე','საათი','წუთი'][n]}</small></span>`).join(''):''};
-tk();setInterval(tk,30000);
 
 /* day picker */
 const dbg=['var(--lav)','var(--pink)','var(--sky)'];
