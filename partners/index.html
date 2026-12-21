@@ -470,7 +470,8 @@ $('genList').innerHTML=[
 /* reels: [file, poster, title, subtitle] ; add daily partner reels below */
 const REELS=[
  ['reel-dogify.mp4','reel-dogify.jpg','Dogify','როგორ მუშაობს ცუგოების რუკა'],
- ['reel-17.mp4','reel-17.jpg','17 დეკემბერი · დღის საჩუქარი','ირმის ჰუდი ცუგოსთვის']
+ ['reel-17.mp4','reel-17.jpg','17 დეკემბერი · დღის საჩუქარი','ირმის ჰუდი ცუგოსთვის'],
+ ['reel-shop.mp4','reel-shop.jpg','ზოომაღაზიებისთვის','თქვენი პროდუქტი საახალწლო კონტენტში']
 ];
 $('rls').innerHTML=REELS.map(([f,p,t,d])=>`<div class="rc"><div class="rv"><video src="${f}" poster="${p}" controls playsinline muted loop preload="metadata"></video></div><div><b>${t}</b><small>${d}</small></div></div>`).join('');
 /* play a reel only while it is on screen */
