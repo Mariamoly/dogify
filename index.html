@@ -1397,7 +1397,7 @@ function showAuth(note) {   // სტუმარი გადადის შ�
   show('login');
 }
 $('authClose').onclick = () => show('map');
-$('guestLogin').onclick = () => showAuth();
+$('guestLogin').onclick = () => { showAuth(); if (bizMode && !codeStep) setMode(true); };   // /business-ზე «შესვლა» პირდაპირ კომპანიის რეგისტრაციას ხსნის
 document.querySelectorAll('.nav-item[data-tab]').forEach(n => n.onclick = () => show(n.dataset.tab));
 window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 
