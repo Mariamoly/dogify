@@ -1154,7 +1154,8 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ma
 /* ---------- შესვლა / რეგისტრაცია ---------- */
 let signUpMode = false, codeStep = false;
 let bizMode = new URLSearchParams(location.search).has('business');   // dogify.ge/business ხსნის კომპანიის რეგისტრაციას
-if (bizMode) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* არაა კრიტიკული */ } }
+let bizDirect = new URLSearchParams(location.search).get('business') === 'signup';   // რეკლამის ბმული /?business=signup რეგისტრაციას პირდაპირ ხსნის
+if (bizMode) { try { const fb = new URLSearchParams(location.search).get('fbclid'); history.replaceState(null, '', location.pathname + (fb ? '?fbclid=' + encodeURIComponent(fb) : '')); } catch (e) { /* არაა კრიტიკული */ } }
 const CONSENT_DOG = 'ვეთანხმები Dogify-ის წესებსა და პირობებს და კონფიდენციალურობის პოლიტიკას. ვადასტურებ, რომ 18 წლის ვარ.';
 const CONSENT_BIZ = 'ვეთანხმები Dogify-ის წესებსა და პირობებს და კონფიდენციალურობის პოლიტიკას. ვადასტურებ, რომ ამ კომპანიის სახელით რეგისტრაციის უფლება მაქვს.';
 function setMode(up) {
@@ -2194,7 +2195,12 @@ async function route() {
     document.body.classList.toggle('company', isCompany());
     if (!user) {   // სტუმრის რეჟიმი: რუკა ავტორიზაციის გარეშე
       dog = null; walking = false; setWalkUI(false); $('password').value = ''; setCodeStep(false); myPlaces = [];
-      show('map'); await startMap(); afterMap(); return;
+      show('map');
+      if (bizDirect) {   // რუკა ჯერ ზომას იღებს, მერე იხსნება კომპანიის რეგისტრაცია (გზამკვლევის გარეშე)
+        const ready = startMap(); setTimeout(() => { if (bizDirect && !user) { bizDirect = false; showAuth(); setMode(true); } }, 120);
+        await ready; return;
+      }
+      await startMap(); afterMap(); return;
     }
     if (isCompany()) {   // კომპანიის ანგარიში: ძაღლის პროფილი არ სჭირდება
       dog = null; walking = false; setWalkUI(false);
