@@ -546,9 +546,8 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 .pf-logo{width:64px;height:64px;flex:none;border:2px dashed #B58CFF;border-radius:14px;background:#faf7ff center/contain no-repeat;color:#8A5CF0;font-size:.68rem;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .pf-two{display:flex;gap:8px}.pf-two>div{flex:1;min-width:0}
 .pf-note{font-size:.76rem;color:#64748b;line-height:1.4}
-.biz-chip{position:absolute;top:10px;right:10px;z-index:1000;display:flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 5px;border:0;border-radius:20px;background:#fff;color:#0F172A;font-weight:800;font-size:.78rem;box-shadow:0 4px 14px rgba(0,0,0,.18)}
-.biz-chip i,.btn-biz i{width:24px;height:24px;border-radius:50%;background:#C8FF00;display:flex;align-items:center;justify-content:center;font-size:.72rem;flex:none}
-.btn-biz{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:2px solid #C8FF00;background:#fff;color:#0F172A;border-radius:14px;padding:10px 12px;font-weight:800;font-size:.9rem;margin-top:12px}
+.biz-title{margin:-2px 0 4px;text-align:center;font-weight:900;font-size:1rem;color:#9B6BFF;letter-spacing:.02em}
+body.company .dog-only,body.company #walkToggle,body.company #sos,body.company #profileWalkPill,body.company .cam-badge,body.company .paw-badge{display:none!important}
 </style>
 </head>
 <body class="guest">
@@ -570,9 +569,14 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
       <div class="login-content">
         <div class="login-logo-area"><div class="brand-stack"><svg class="brand-mark big" aria-hidden="true" focusable="false"><use href="#dogify-logo"/></svg><h1 class="brand-title" aria-label="Dogify"><span class="wm big" aria-hidden="true">Dog<span class="wm-i"><span class="wm-dot"></span><span>ı</span></span>fy</span></h1></div></div>
         <p class="tagline">connect <i class="tag-dot"></i> find <i class="tag-dot"></i> care</p>
+        <p id="bizTitle" class="biz-title hidden">კომპანიის რეგისტრაცია</p>
         <p id="authNote" class="auth-note hidden" role="status"></p>
         <div class="paws-animation" aria-hidden="true">
           <i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i><i class="fa-solid fa-paw"></i>
+        </div>
+        <div id="bizNameGroup" class="login-form-group hidden">
+          <label for="bizName">კომპანიის სახელი</label>
+          <input type="text" id="bizName" placeholder="მაგ. ზოო მაღაზია" maxlength="60" autocomplete="organization">
         </div>
         <div class="login-form-group">
           <label for="email">ელფოსტა</label>
@@ -593,7 +597,6 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
         <button id="loginBtn" class="btn-login">პროფილზე შესვლა</button>
         <button id="forgotBtn" class="btn-link">დაგავიწყდა პაროლი?</button>
         <button id="resendBtn" class="btn-link hidden">კოდის თავიდან გაგზავნა</button>
-        <button id="bizLogin" class="btn-biz" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>ბიზნესი ხარ? დაამატე პინი უფასოდ</span></button>
         <button id="switchMode" class="btn-link">ახალი ხარ? რეგისტრაცია</button>
         <div class="link-row"><button id="termsLink" class="btn-link">წესები და კონფიდენციალურობა</button></div>
       </div>
@@ -638,7 +641,6 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
       <div id="map"></div>
       <button id="sosBanner" class="sos-banner hidden"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span id="sosBannerText"></span></button>
       <canvas id="nySnow" class="ny-snow" aria-hidden="true"></canvas>
-      <button id="bizChip" class="biz-chip guest-only" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>ბიზნესი ხარ? პინი უფასოდ</span></button>
       <div id="mapTabs" class="map-tabs" role="group" aria-label="რუკის ფილტრები"></div>
       <div id="sheet" class="sheet hidden" role="dialog" aria-label="SOS"></div>
       <div id="mapDock" class="map-dock">
@@ -661,11 +663,11 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
           <h2>პარამეტრები</h2>
         </div>
         <p id="settingsEmail" class="muted-line"></p>
-        <div class="login-form-group">
+        <div class="login-form-group dog-only">
           <label for="editName">ძაღლის სახელი</label>
           <input type="text" id="editName" maxlength="30">
         </div>
-        <div class="row-inline">
+        <div class="row-inline dog-only">
           <div class="login-form-group grow">
             <label for="editBreed">ჯიში</label>
             <input type="text" id="editBreed" list="breedList" placeholder="მაგ. ჩიხუახუა" maxlength="40" autocomplete="off">
@@ -678,11 +680,11 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
             </div>
           </div>
         </div>
-        <div class="login-form-group">
+        <div class="login-form-group dog-only">
           <label for="editBirth">დაბადების თარიღი</label>
           <input type="date" id="editBirth" min="1990-01-01">
         </div>
-        <button id="saveEdit" class="btn-login" type="button">შენახვა</button>
+        <button id="saveEdit" class="btn-login dog-only" type="button">შენახვა</button>
         <button id="logout2" class="btn-outline" type="button">გასვლა</button>
         <div class="settings-spacer"></div>
         <button id="deleteAcc" class="danger-link" type="button"><i class="fa-regular fa-trash-can"></i> ანგარიშის წაშლა</button>
@@ -990,8 +992,8 @@ const real = {
   async signIn(email, pw) { const { error } = await sb.auth.signInWithPassword({ email, password: pw }); if (error) throw error; },
   async resetPassword(email) { const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: 'https://www.dogify.ge' }); if (error) throw error; },
   async setNewPassword(pw) { const { error } = await sb.auth.updateUser({ password: pw }); if (error) throw error; },
-  async signUp(email, pw) {  // true = უკვე შესულია (მეილის დადასტურება გამორთულია)
-    const { data, error } = await sb.auth.signUp({ email, password: pw, options: { data: { terms_accepted_at: new Date().toISOString(), terms_version: TERMS_VERSION } } });
+  async signUp(email, pw, company) {  // true = უკვე შესულია (მეილის დადასტურება გამორთულია)
+    const { data, error } = await sb.auth.signUp({ email, password: pw, options: { data: { terms_accepted_at: new Date().toISOString(), terms_version: TERMS_VERSION, ...(company ? { account: 'company', company_name: company } : {}) } } });
     if (error) throw error;
     return !!data.session;
   },
@@ -1031,6 +1033,7 @@ const real = {
   async activeStrays() { const { data, error } = await sb.rpc('active_strays'); if (error) throw error; return data || []; },
   async activeDrops() { const { data, error } = await sb.rpc('active_drops'); if (error) throw error; return data || []; },
   async activePlaces() { const { data, error } = await sb.rpc('active_places'); if (error) throw error; return data || []; },
+  async myPlaces() { const { data, error } = await sb.rpc('my_place_requests'); if (error) throw error; return data || []; },
   async submitPlace(d) { const { error } = await sb.rpc('submit_place_request', { p_category: d.category, p_name: d.name, p_logo: d.logo || '', p_link: d.link, p_lat: d.loc.lat, p_lng: d.loc.lng, p_phone: d.phone, p_email: d.email }); if (error) throw error; },
   async claimDrop(id) { const { data, error } = await sb.rpc('claim_drop', { p_id: id }); if (error) throw error; return data; },
   async myTickets() { const { data, error } = await sb.rpc('my_tickets'); if (error) throw error; return data || []; },
@@ -1099,6 +1102,7 @@ const demo = {
     return [{ id: 'demo-stray-0', photo_path: '', lat: lat - .003, lng: lng + .002, note: 'ყავისფერი, მცირე ზომის, ყელსაბამით', contact: '', created_at: new Date(Date.now() - 12 * 60000).toISOString(), is_mine: false }, ...(st.strays || [])];
   },
   async activePlaces() { return []; },
+  async myPlaces() { return []; },
   async submitPlace() { /* დემოში არაფერი იგზავნება */ },
   async activeDrops() { return []; }, async claimDrop() { return { status: 'gone' }; },
   async myTickets() { return []; }, async myPrizes() { return []; }, async giveawayCurrent() { return null; },
@@ -1149,6 +1153,10 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && ma
 
 /* ---------- შესვლა / რეგისტრაცია ---------- */
 let signUpMode = false, codeStep = false;
+let bizMode = new URLSearchParams(location.search).has('business');   // dogify.ge/business ხსნის კომპანიის რეგისტრაციას
+if (bizMode) { try { history.replaceState(null, '', location.pathname); } catch (e) { /* არაა კრიტიკული */ } }
+const CONSENT_DOG = 'ვეთანხმები Dogify-ის წესებსა და პირობებს და კონფიდენციალურობის პოლიტიკას. ვადასტურებ, რომ 18 წლის ვარ.';
+const CONSENT_BIZ = 'ვეთანხმები Dogify-ის წესებსა და პირობებს და კონფიდენციალურობის პოლიტიკას. ვადასტურებ, რომ ამ კომპანიის სახელით რეგისტრაციის უფლება მაქვს.';
 function setMode(up) {
   signUpMode = up;
   if (codeStep) return;
@@ -1157,6 +1165,9 @@ function setMode(up) {
   $('consentGroup').classList.toggle('hidden', !up);
   $('forgotBtn').classList.toggle('hidden', up);
   $('password').autocomplete = up ? 'new-password' : 'current-password';
+  const biz = bizMode && up;
+  $('bizTitle').classList.toggle('hidden', !biz); $('bizNameGroup').classList.toggle('hidden', !biz);
+  document.querySelector('label[for=consent]').textContent = biz ? CONSENT_BIZ : CONSENT_DOG;
 }
 function setCodeStep(on) {
   codeStep = on;
@@ -1213,11 +1224,13 @@ $('loginBtn').onclick = async () => {
   if (!email.includes('@')) return toast('ჩაწერეთ სწორი ელფოსტა');
   if (signUpMode && pw.length < 8) return toast('პაროლი მინიმუმ 8 სიმბოლო უნდა იყოს');
   if (pw.length < 6) return toast('ჩაწერეთ პაროლი');
+  const bizName = $('bizName').value.trim();
+  if (signUpMode && bizMode && bizName.length < 2) return toast('ჩაწერეთ კომპანიის სახელი');
   if (signUpMode && !$('consent').checked) return toast('რეგისტრაციისთვის დაეთანხმეთ წესებს და პირობებს');
   btn.disabled = true;
   try {
     if (signUpMode) {
-      const signedIn = await A.signUp(email, pw);
+      const signedIn = await A.signUp(email, pw, bizMode ? bizName : '');
       if (!signedIn) { setCodeStep(true); toast('კოდი გამოგიგზავნეთ მეილზე'); } else trackSignup();
     } else await A.signIn(email, pw);
   } catch (e) {
@@ -1333,9 +1346,23 @@ function fillProfile() {
   const av = $('profileImg'); av.style.backgroundImage = bg; av.textContent = url ? '' : dog.name.charAt(0);
   const det = dogDetails(dog);
   $('profileDetails').textContent = det; $('profileDetails').classList.toggle('hidden', !det);
-  $('profileAddInfo').classList.toggle('hidden', !!det);
+  $('profileAddInfo').classList.toggle('hidden', !!det); $('profileAddInfo').textContent = 'დაამატე ჯიში, ასაკი, სქესი';
 }
+function isCompany() { return !!(user && user.user_metadata && user.user_metadata.account === 'company'); }
+let myPlaces = [];
+function fillCompanyProfile() {
+  const pl = myPlaces[0], nm = (user.user_metadata && user.user_metadata.company_name) || (pl && pl.name) || 'კომპანია';
+  $('profileName').textContent = nm;
+  const logo = pl && pl.logo, bg = logo ? 'url("' + logo.replace(/"/g, '%22') + '")' : '';
+  $('profileHero').style.backgroundImage = bg;
+  const av = $('profileImg'); av.style.backgroundImage = bg; av.textContent = logo ? '' : nm.charAt(0);
+  const det = pl ? [(SVC[pl.category] || {}).t, pl.status === 'approved' ? 'რუკაზეა' : 'განხილვაშია'].filter(Boolean).join(' · ') : '';
+  $('profileDetails').textContent = det; $('profileDetails').classList.toggle('hidden', !det);
+  $('profileAddInfo').classList.remove('hidden'); $('profileAddInfo').textContent = pl ? 'დაამატე კიდევ ერთი ლოკაცია' : 'დაამატე შენი ლოკაცია';
+}
+async function reloadMyPlaces() { try { myPlaces = await A.myPlaces(); } catch (e) { myPlaces = []; } if (isCompany()) fillCompanyProfile(); }
 function loadSettingsForm() {
+  if (isCompany()) { $('settingsEmail').textContent = user.email || ''; return; }
   $('editName').value = dog.name || ''; $('editBreed').value = dog.breed || ''; $('editBirth').value = dog.birth_date || '';
   genderEdit = dog.gender || ''; setGenderUI($('genderEdit'), genderEdit);
   $('settingsEmail').textContent = user.email || '';
@@ -1352,7 +1379,7 @@ $('saveEdit').onclick = async () => {
   } catch (e) { toast('შეცდომა: ' + (e.message || e)); }
   btn.disabled = false;
 };
-$('profileImg').onclick = () => $('photo2').click();
+$('profileImg').onclick = () => { if (!isCompany()) $('photo2').click(); };
 $('photo2').onchange = async e => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   try {
@@ -1371,8 +1398,6 @@ function showAuth(note) {   // სტუმარი გადადის შ�
 }
 $('authClose').onclick = () => show('map');
 $('guestLogin').onclick = () => showAuth();
-$('bizChip').onclick = () => openPlaceForm();
-$('bizLogin').onclick = () => { show('map'); setTimeout(() => { if (map) map.invalidateSize(); openPlaceForm(); }, 60); };
 document.querySelectorAll('.nav-item[data-tab]').forEach(n => n.onclick = () => show(n.dataset.tab));
 window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 
@@ -1856,7 +1881,6 @@ function notifyNew() {
   });
   seenSos = ids;
 }
-let pendingAdd = new URLSearchParams(location.search).get('add') === 'business';   // dogify.ge/?add=business ხსნის ბიზნესის პინის ფორმას
 let pendingStray = ((new URLSearchParams(location.search).get('stray') || '').match(/^[0-9a-f-]{36}$/i) || [null])[0];
 async function loadSos() {
   const at = me || FALLBACK;
@@ -2119,7 +2143,7 @@ $('sos').onclick = () => user ? openStrayForm() : showAuth('დაკარგ�
 function openLegal() { $('legal').classList.remove('hidden'); $('legalBody').scrollTop = 0; $('legalClose').focus(); }
 function closeLegal() { $('legal').classList.add('hidden'); }
 $('termsLink').onclick = openLegal;
-$('openSettings').onclick = openSettings; $('profileAddInfo').onclick = openSettings;
+$('openSettings').onclick = openSettings; $('profileAddInfo').onclick = () => { if (isCompany()) { show('map'); setTimeout(() => { if (map) map.invalidateSize(); openPlaceForm(); }, 60); } else openSettings(); };
 $('settingsBack').onclick = () => show('profile'); $('legalClose').onclick = closeLegal;
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLegal(); });
 function openReport(type, id) {
@@ -2164,15 +2188,21 @@ async function route() {
     if (typeof drawTabs === 'function') drawTabs();
     clearInterval(pollTimer); mapStarted = false; seenSos = null; sosList = []; strayList = []; closeSheet();
     const afterMap = () => {
-      if (pendingAdd) { pendingAdd = false; history.replaceState(null, '', location.pathname); setTimeout(() => openPlaceForm(), 400); }
-      else setTimeout(maybeTour, 900);
+      if (isCompany()) { if (!myPlaces.length) setTimeout(() => openPlaceForm(), 400); return; }   // კომპანიას ტური არ სჭირდება, პირველად ობიექტის ფორმა ეხსნება
+      setTimeout(maybeTour, 900);
     };
+    document.body.classList.toggle('company', isCompany());
     if (!user) {   // სტუმრის რეჟიმი: რუკა ავტორიზაციის გარეშე
-      dog = null; walking = false; setWalkUI(false); $('password').value = ''; setCodeStep(false);
+      dog = null; walking = false; setWalkUI(false); $('password').value = ''; setCodeStep(false); myPlaces = [];
+      show('map'); await startMap(); afterMap(); return;
+    }
+    if (isCompany()) {   // კომპანიის ანგარიში: ძაღლის პროფილი არ სჭირდება
+      dog = null; walking = false; setWalkUI(false);
+      await reloadMyPlaces(); fillCompanyProfile();
       show('map'); await startMap(); afterMap(); return;
     }
     dog = await A.getDog(user.id);
-    if (!dog) { if (!pendingAdd) return show('dog'); show('map'); await startMap(); afterMap(); return; }
+    if (!dog) return show('dog');
     fillProfile();
     show('map'); await startMap(); afterMap();
   } catch (e) { toast('შეცდომა: ' + (e.message || e)); show('map'); }
@@ -2399,6 +2429,7 @@ function startPlacePick() {
 }
 function openPlaceForm() {
   const d = placeDraft;
+  if (isCompany()) { if (!d.name) d.name = (user.user_metadata && user.user_metadata.company_name) || ''; if (!d.email) d.email = user.email || ''; }
   const chips = el('div', { className: 'pf-chips' }, ...Object.entries(SVC).map(([k, v]) =>
     el('button', { type: 'button', className: 'pf-chip' + (d.category === k ? ' on' : ''), textContent: v.t, onclick: () => { d.category = k; openPlaceForm(); } })));
   const name = el('input', { type: 'text', maxLength: 80, placeholder: 'კომპანიის დასახელება', value: d.name });
@@ -2434,6 +2465,7 @@ function openPlaceForm() {
       await A.submitPlace({ ...d, name: d.name.trim(), link: normLink(d.link), phone: d.phone.trim(), email: d.email.trim() });
       placeDraft = { category: null, name: '', logo: '', link: '', loc: null, phone: '', email: '' };
       clearPick(); closeSheet(); toast('მადლობა! მალე დაგიკავშირდებით 🎄', 6000);
+      if (isCompany()) reloadMyPlaces();
       try {   // მხოლოდ იმ ვიზიტორებზე, ვინც ქუქიებს დაეთანხმა
         if (localStorage.getItem('dogify_consent_v1') === 'granted') {
           if (window.fbq) fbq('track', 'Lead', { content_name: 'business_pin', content_category: d.category });
