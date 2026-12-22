@@ -546,6 +546,9 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
 .pf-logo{width:64px;height:64px;flex:none;border:2px dashed #B58CFF;border-radius:14px;background:#faf7ff center/contain no-repeat;color:#8A5CF0;font-size:.68rem;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .pf-two{display:flex;gap:8px}.pf-two>div{flex:1;min-width:0}
 .pf-note{font-size:.76rem;color:#64748b;line-height:1.4}
+.biz-chip{position:absolute;top:10px;right:10px;z-index:1000;display:flex;align-items:center;gap:7px;height:34px;padding:0 13px 0 5px;border:0;border-radius:20px;background:#fff;color:#0F172A;font-weight:800;font-size:.78rem;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.biz-chip i,.btn-biz i{width:24px;height:24px;border-radius:50%;background:#C8FF00;display:flex;align-items:center;justify-content:center;font-size:.72rem;flex:none}
+.btn-biz{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:2px solid #C8FF00;background:#fff;color:#0F172A;border-radius:14px;padding:10px 12px;font-weight:800;font-size:.9rem;margin-top:12px}
 </style>
 </head>
 <body class="guest">
@@ -590,6 +593,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
         <button id="loginBtn" class="btn-login">პროფილზე შესვლა</button>
         <button id="forgotBtn" class="btn-link">დაგავიწყდა პაროლი?</button>
         <button id="resendBtn" class="btn-link hidden">კოდის თავიდან გაგზავნა</button>
+        <button id="bizLogin" class="btn-biz" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>ბიზნესი ხარ? დაამატე პინი უფასოდ</span></button>
         <button id="switchMode" class="btn-link">ახალი ხარ? რეგისტრაცია</button>
         <div class="link-row"><button id="termsLink" class="btn-link">წესები და კონფიდენციალურობა</button></div>
       </div>
@@ -634,6 +638,7 @@ html,body{overscroll-behavior:none;-webkit-text-size-adjust:100%}
       <div id="map"></div>
       <button id="sosBanner" class="sos-banner hidden"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i><span id="sosBannerText"></span></button>
       <canvas id="nySnow" class="ny-snow" aria-hidden="true"></canvas>
+      <button id="bizChip" class="biz-chip guest-only" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i><span>ბიზნესი ხარ? პინი უფასოდ</span></button>
       <div id="mapTabs" class="map-tabs" role="group" aria-label="რუკის ფილტრები"></div>
       <div id="sheet" class="sheet hidden" role="dialog" aria-label="SOS"></div>
       <div id="mapDock" class="map-dock">
@@ -1366,6 +1371,8 @@ function showAuth(note) {   // სტუმარი გადადის შ�
 }
 $('authClose').onclick = () => show('map');
 $('guestLogin').onclick = () => showAuth();
+$('bizChip').onclick = () => openPlaceForm();
+$('bizLogin').onclick = () => { show('map'); setTimeout(() => { if (map) map.invalidateSize(); openPlaceForm(); }, 60); };
 document.querySelectorAll('.nav-item[data-tab]').forEach(n => n.onclick = () => show(n.dataset.tab));
 window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
 
@@ -1849,6 +1856,7 @@ function notifyNew() {
   });
   seenSos = ids;
 }
+let pendingAdd = new URLSearchParams(location.search).get('add') === 'business';   // dogify.ge/?add=business ხსნის ბიზნესის პინის ფორმას
 let pendingStray = ((new URLSearchParams(location.search).get('stray') || '').match(/^[0-9a-f-]{36}$/i) || [null])[0];
 async function loadSos() {
   const at = me || FALLBACK;
@@ -2155,14 +2163,18 @@ async function route() {
     document.body.classList.toggle('guest', !user);
     if (typeof drawTabs === 'function') drawTabs();
     clearInterval(pollTimer); mapStarted = false; seenSos = null; sosList = []; strayList = []; closeSheet();
+    const afterMap = () => {
+      if (pendingAdd) { pendingAdd = false; history.replaceState(null, '', location.pathname); setTimeout(() => openPlaceForm(), 400); }
+      else setTimeout(maybeTour, 900);
+    };
     if (!user) {   // სტუმრის რეჟიმი: რუკა ავტორიზაციის გარეშე
       dog = null; walking = false; setWalkUI(false); $('password').value = ''; setCodeStep(false);
-      show('map'); await startMap(); setTimeout(maybeTour, 900); return;
+      show('map'); await startMap(); afterMap(); return;
     }
     dog = await A.getDog(user.id);
-    if (!dog) return show('dog');
+    if (!dog) { if (!pendingAdd) return show('dog'); show('map'); await startMap(); afterMap(); return; }
     fillProfile();
-    show('map'); await startMap(); setTimeout(maybeTour, 900);
+    show('map'); await startMap(); afterMap();
   } catch (e) { toast('შეცდომა: ' + (e.message || e)); show('map'); }
 }
 
@@ -2421,7 +2433,13 @@ function openPlaceForm() {
     try {
       await A.submitPlace({ ...d, name: d.name.trim(), link: normLink(d.link), phone: d.phone.trim(), email: d.email.trim() });
       placeDraft = { category: null, name: '', logo: '', link: '', loc: null, phone: '', email: '' };
-      clearPick(); closeSheet(); toast('განცხადება გაიგზავნა. გადავხედავთ და რუკაზე დავამატებთ', 4500);
+      clearPick(); closeSheet(); toast('მადლობა! მალე დაგიკავშირდებით 🎄', 6000);
+      try {   // მხოლოდ იმ ვიზიტორებზე, ვინც ქუქიებს დაეთანხმა
+        if (localStorage.getItem('dogify_consent_v1') === 'granted') {
+          if (window.fbq) fbq('track', 'Lead', { content_name: 'business_pin', content_category: d.category });
+          (window.dataLayer = window.dataLayer || []).push({ event: 'business_pin_submitted', category: d.category });
+        }
+      } catch (x) { /* არაა კრიტიკული */ }
     } catch (e) { toast(sosError(e)); send.disabled = false; }
   };
   refresh();
