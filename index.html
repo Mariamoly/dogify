@@ -1349,7 +1349,7 @@ function fillProfile() {
   $('profileAddInfo').classList.toggle('hidden', !!det); $('profileAddInfo').textContent = 'დაამატე ჯიში, ასაკი, სქესი';
 }
 function isCompany() { return !!(user && user.user_metadata && user.user_metadata.account === 'company'); }
-let myPlaces = [];
+let myPlaces = [], bizFormShown = false;
 function fillCompanyProfile() {
   const pl = myPlaces[0], nm = (user.user_metadata && user.user_metadata.company_name) || (pl && pl.name) || 'კომპანია';
   $('profileName').textContent = nm;
@@ -2189,6 +2189,7 @@ async function route() {
     clearInterval(pollTimer); mapStarted = false; seenSos = null; sosList = []; strayList = []; closeSheet();
     const afterMap = () => {
       if (isCompany()) { if (!myPlaces.length) setTimeout(() => openPlaceForm(), 400); return; }   // კომპანიას ტური არ სჭირდება, პირველად ობიექტის ფორმა ეხსნება
+      if (bizMode && !bizFormShown) { bizFormShown = true; setTimeout(() => openPlaceForm(), 400); return; }   // /business-ზე შესული ცუგოს პატრონსაც ობიექტის ფორმა ეხსნება
       setTimeout(maybeTour, 900);
     };
     document.body.classList.toggle('company', isCompany());
@@ -2429,7 +2430,8 @@ function startPlacePick() {
 }
 function openPlaceForm() {
   const d = placeDraft;
-  if (isCompany()) { if (!d.name) d.name = (user.user_metadata && user.user_metadata.company_name) || ''; if (!d.email) d.email = user.email || ''; }
+  if (isCompany() && !d.name) d.name = (user.user_metadata && user.user_metadata.company_name) || '';
+  if (user && !d.email) d.email = user.email || '';
   const chips = el('div', { className: 'pf-chips' }, ...Object.entries(SVC).map(([k, v]) =>
     el('button', { type: 'button', className: 'pf-chip' + (d.category === k ? ' on' : ''), textContent: v.t, onclick: () => { d.category = k; openPlaceForm(); } })));
   const name = el('input', { type: 'text', maxLength: 80, placeholder: 'კომპანიის დასახელება', value: d.name });
